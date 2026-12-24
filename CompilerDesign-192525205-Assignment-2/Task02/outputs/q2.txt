@@ -1,0 +1,166 @@
+1. NAIVE procedure on 'bulk $': RecursionError after 998 nested calls, 0 tokens consumed
+
+5. RECURSIVE DESCENT call trace for: urgent and ( fragile or not insured ) or bulk $
+B()
+  A()
+    N()
+      match urgent
+    match and
+    N()
+      match (
+      B()
+        A()
+          N()
+            match fragile
+        match or
+        A()
+          N()
+            match not
+            N()
+              match insured
+      match )
+  match or
+  A()
+    N()
+      match bulk
+AST: ('or', ('and', 'urgent', ('or', 'fragile', ('not', 'insured'))), 'bulk')
+left associativity of  a or b xor c or d : ('or', ('xor', ('or', 'a', 'b'), 'c'), 'd')
+
+4. FIRST iterations
+ pass 1
+  S     { id }
+  S2    { ( = [ }
+  L     {  }
+  L2    { , ε }
+  B     {  }
+  B1    { or xor ε }
+  A     {  }
+  A1    { and ε }
+  N     { ( id not }
+ pass 2
+  S     { id }
+  S2    { ( = [ }
+  L     {  }
+  L2    { , ε }
+  B     {  }
+  B1    { or xor ε }
+  A     { ( id not }
+  A1    { and ε }
+  N     { ( id not }
+ pass 3
+  S     { id }
+  S2    { ( = [ }
+  L     {  }
+  L2    { , ε }
+  B     { ( id not }
+  B1    { or xor ε }
+  A     { ( id not }
+  A1    { and ε }
+  N     { ( id not }
+ pass 4
+  S     { id }
+  S2    { ( = [ }
+  L     { ( id not }
+  L2    { , ε }
+  B     { ( id not }
+  B1    { or xor ε }
+  A     { ( id not }
+  A1    { and ε }
+  N     { ( id not }
+ pass 5
+  S     { id }
+  S2    { ( = [ }
+  L     { ( id not }
+  L2    { , ε }
+  B     { ( id not }
+  B1    { or xor ε }
+  A     { ( id not }
+  A1    { and ε }
+  N     { ( id not }
+FOLLOW iterations
+ pass 1
+  S     { $ }
+  S2    { $ }
+  L     { ) }
+  L2    { ) }
+  B     { $ ) , ] }
+  B1    { $ ) , ] }
+  A     { $ ) , ] or xor }
+  A1    { $ ) , ] or xor }
+  N     { $ ) , ] and or xor }
+ pass 2
+  S     { $ }
+  S2    { $ }
+  L     { ) }
+  L2    { ) }
+  B     { $ ) , ] }
+  B1    { $ ) , ] }
+  A     { $ ) , ] or xor }
+  A1    { $ ) , ] or xor }
+  N     { $ ) , ] and or xor }
+
+6. LL(1) PARSING TABLE (only filled entries)
+  S  : [id] S→id S2
+  S2 : [=] S2→= B;  [(] S2→( L );  [[] S2→[ B ] = B
+  L  : [id] L→B L2;  [(] L→B L2;  [not] L→B L2
+  L2 : [)] L2→ε;  [,] L2→, L
+  B  : [id] B→A B1;  [(] B→A B1;  [not] B→A B1
+  B1 : [)] B1→ε;  []] B1→ε;  [,] B1→ε;  [or] B1→or A B1;  [xor] B1→xor A B1;  [$] B1→ε
+  A  : [id] A→N A1;  [(] A→N A1;  [not] A→N A1
+  A1 : [)] A1→ε;  []] A1→ε;  [,] A1→ε;  [or] A1→ε;  [xor] A1→ε;  [and] A1→and N A1;  [$] A1→ε
+  N  : [id] N→id;  [(] N→( B );  [not] N→not N
+conflicting cells: 0
+
+STACK PARSER trace (start symbol B)
+Stack (top first)      Input                            Action
+B $                    id and ( id or not id ) or id $  B → A B1
+A B1 $                 id and ( id or not id ) or id $  A → N A1
+N A1 B1 $              id and ( id or not id ) or id $  N → id
+id A1 B1 $             id and ( id or not id ) or id $  match id
+A1 B1 $                and ( id or not id ) or id $     A1 → and N A1
+and N A1 B1 $          and ( id or not id ) or id $     match and
+N A1 B1 $              ( id or not id ) or id $         N → ( B )
+( B ) A1 B1 $          ( id or not id ) or id $         match (
+B ) A1 B1 $            id or not id ) or id $           B → A B1
+A B1 ) A1 B1 $         id or not id ) or id $           A → N A1
+N A1 B1 ) A1 B1 $      id or not id ) or id $           N → id
+id A1 B1 ) A1 B1 $     id or not id ) or id $           match id
+A1 B1 ) A1 B1 $        or not id ) or id $              A1 → ε
+B1 ) A1 B1 $           or not id ) or id $              B1 → or A B1
+or A B1 ) A1 B1 $      or not id ) or id $              match or
+A B1 ) A1 B1 $         not id ) or id $                 A → N A1
+N A1 B1 ) A1 B1 $      not id ) or id $                 N → not N
+not N A1 B1 ) A1 B1 $  not id ) or id $                 match not
+N A1 B1 ) A1 B1 $      id ) or id $                     N → id
+id A1 B1 ) A1 B1 $     id ) or id $                     match id
+A1 B1 ) A1 B1 $        ) or id $                        A1 → ε
+B1 ) A1 B1 $           ) or id $                        B1 → ε
+) A1 B1 $              ) or id $                        match )
+A1 B1 $                or id $                          A1 → ε
+B1 $                   or id $                          B1 → or A B1
+or A B1 $              or id $                          match or
+A B1 $                 id $                             A → N A1
+N A1 B1 $              id $                             N → id
+id A1 B1 $             id $                             match id
+A1 B1 $                $                                A1 → ε
+B1 $                   $                                B1 → ε
+$                      $                                accept
+
+7. ERROR input: urgent and or bulk
+Stack (top first)  Input           Action
+B $                id and or id $  B → A B1
+A B1 $             id and or id $  A → N A1
+N A1 B1 $          id and or id $  N → id
+id A1 B1 $         id and or id $  match id
+A1 B1 $            and or id $     A1 → and N A1
+and N A1 B1 $      and or id $     match and
+N A1 B1 $          or id $         ERROR at token 3 'or'
+
+Non-LL(1) example  P→ i t P P2 | a ; P2→ e P | ε   table[P2,e] = ['e P', 'ε']
+
+BACKTRACKING calls of B for nesting depth n (predictive needs n+1)
+  n=1   backtracking=3        predictive=2
+  n=5   backtracking=63       predictive=6
+  n=10  backtracking=2047     predictive=11
+  n=15  backtracking=65535    predictive=16
+  n=18  backtracking=524287   predictive=19

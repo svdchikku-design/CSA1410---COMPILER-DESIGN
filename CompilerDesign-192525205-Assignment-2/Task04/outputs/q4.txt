@@ -1,0 +1,110 @@
+ALL LR(0) ITEMS
+  S' → • S
+  S' → S •
+  S → • L
+  S → L •
+  L → • L , I
+  L → L • , I
+  L → L , • I
+  L → L , I •
+  L → • I
+  L → I •
+  I → • id
+  I → id •
+  I → • [ L ]
+  I → [ • L ]
+  I → [ L • ]
+  I → [ L ] •
+Settings grammar: productions
+  (0) S' → S
+  (1) S → L
+  (2) L → L , I
+  (3) L → I
+  (4) I → id
+  (5) I → [ L ]
+I0: I → • [ L ] | I → • id | L → • I | L → • L , I | S → • L | S' → • S
+I1: L → I •
+I2: L → L • , I | S → L •
+I3: S' → S •
+I4: I → [ • L ] | I → • [ L ] | I → • id | L → • I | L → • L , I
+I5: I → id •
+I6: I → • [ L ] | I → • id | L → L , • I
+I7: I → [ L • ] | L → L • , I
+I8: L → L , I •
+I9: I → [ L ] •
+GOTO: I0-I->I1, I0-L->I2, I0-S->I3, I0-[->I4, I0-id->I5, I2-,->I6, I4-I->I1, I4-L->I7, I4-[->I4, I4-id->I5, I6-I->I8, I6-[->I4, I6-id->I5, I7-,->I6, I7-]->I9
+
+FIRST
+  S     { [ id }
+  L     { [ id }
+  I     { [ id }
+FOLLOW
+  S     { $ }
+  L     { $ , ] }
+  I     { $ , ] }
+
+SLR(1) ACTION / GOTO
+state  ,   id  [   ]   $    S  L  I
+0          s5  s4           3  2  1
+1      r3          r3  r3
+2      s6              r1
+3                      acc
+4          s5  s4              7  1
+5      r4          r4  r4
+6          s5  s4                 8
+7      s6          s9
+8      r2          r2  r2
+9      r5          r5  r5
+
+TRACE [ id , id ] $
+States     Symbols   Input          Action
+0                    [ id , id ] $  shift 4
+0 4        [         id , id ] $    shift 5
+0 4 5      [ id      , id ] $       reduce I → id
+0 4 1      [ I       , id ] $       reduce L → I
+0 4 7      [ L       , id ] $       shift 6
+0 4 7 6    [ L ,     id ] $         shift 5
+0 4 7 6 5  [ L , id  ] $            reduce I → id
+0 4 7 6 8  [ L , I   ] $            reduce L → L , I
+0 4 7      [ L       ] $            shift 9
+0 4 7 9    [ L ]     $              reduce I → [ L ]
+0 1        I         $              reduce L → I
+0 2        L         $              reduce S → L
+0 3        S         $              accept
+
+TRACE [ id id ] $
+States  Symbols  Input        Action
+0                [ id id ] $  shift 4
+0 4     [        id id ] $    shift 5
+0 4 5   [ id     id ] $       ERROR at token 3 'id'
+
+Non-SLR grammar: productions
+  (0) S' → S
+  (1) S → A a
+  (2) S → b A c
+  (3) S → d c
+  (4) S → b d a
+  (5) A → d
+I0: A → • d | S → • A a | S → • b A c | S → • b d a | S → • d c | S' → • S
+I1: S → A • a
+I2: S' → S •
+I3: A → • d | S → b • A c | S → b • d a
+I4: A → d • | S → d • c
+I5: S → A a •
+I6: S → b A • c
+I7: A → d • | S → b d • a
+I8: S → d c •
+I9: S → b A c •
+I10: S → b d a •
+GOTO: I0-A->I1, I0-S->I2, I0-b->I3, I0-d->I4, I1-a->I5, I3-A->I6, I3-d->I7, I4-c->I8, I6-c->I9, I7-a->I10
+FOLLOW(A) = ['a', 'c']
+
+LR FAMILY COMPARISON
+  settings          LR0    states=10  conflicts=1 
+  settings          SLR    states=10  conflicts=0 []
+  settings          LALR   states=10  conflicts=0 
+  settings          LR1    states=17  conflicts=0 
+  S→Aa|bAc|dc|bda   LR0    states=11  conflicts=2 
+  S→Aa|bAc|dc|bda   SLR    states=11  conflicts=2 [('I4', 'c', ['s8', 'r5']), ('I7', 'a', ['s10', 'r5'])]
+  S→Aa|bAc|dc|bda   LALR   states=11  conflicts=0 
+  S→Aa|bAc|dc|bda   LR1    states=11  conflicts=0 

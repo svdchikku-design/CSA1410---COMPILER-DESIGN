@@ -1,0 +1,4 @@
+int limit; int price; int qty; int fee;
+limit = price * qty ** 2 - fee ;
+if (limit > 1000 and not qty == 0) limit = -2 ** 2; else limit = 2 ** 3 ** 2;
+while (qty < 10) { qty = qty + 1; }

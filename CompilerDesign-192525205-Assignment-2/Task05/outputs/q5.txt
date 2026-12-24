@@ -1,0 +1,64 @@
+LL(1) conflicts: 0   SLR(1) conflicts: 0
+
+SYNCHRONISING SETS (FOLLOW ∪ { ; from where $ })
+  Q    ['$', ';', 'from', 'where']
+  Cols ['$', ';', 'from', 'where']
+  CR   ['$', ';', 'from', 'where']
+  W    ['$', ';', 'from', 'where']
+  C    ['$', ')', ';', 'from', 'where']
+  CT   ['$', ')', ';', 'from', 'where']
+  R    ['$', ')', ';', 'and', 'from', 'or', 'where']
+  O    ['$', ')', ';', 'and', 'from', 'or', 'relop', 'where']
+
+DETECTION POINTS
+error            LL(1) detects at  SLR(1) detects at  SLR reductions just before
+missing comma    3 'age'           3 'age'            0
+missing FROM     3 'student'       3 'student'        0
+unmatched (      10 ';'            10 ';'             4
+== for =         7 '=='            7 '=='             0
+missing operand  8 ';'             8 ';'              0
+misspelt SELECT  1 'SELEC'         1 'SELEC'          0
+missing ;        5 '$'             5 '$'              0
+
+RECOVERY MEASUREMENT  (messages / spurious / first message names the real mistake)
+error            naive restart  panic mode   phrase-level  error productions
+missing comma    8/7/yes        1/0/yes      1/0/yes       1/0/yes
+missing FROM     6/5/yes        2/1/yes      3/2/no        2/1/no
+unmatched (      1/0/yes        1/0/yes      1/0/yes       1/0/yes
+== for =         3/2/yes        3/2/yes      1/0/yes       1/0/yes
+missing operand  1/0/no         1/0/no       1/0/yes       1/0/no
+misspelt SELECT  5/4/yes        3/2/yes      1/0/yes       3/2/yes
+missing ;        1/0/yes        1/0/yes      1/0/yes       1/0/yes
+TOTAL            25/18/6 of 7   12/5/6 of 7  9/2/6 of 7    10/3/5 of 7
+
+PHRASE-LEVEL MESSAGES
+  missing comma     [(3, "missing ',' before 'age'")]
+  missing FROM      [(3, "missing ',' before 'student'"), (5, "expected ,/from, found 'WHERE'"), (6, "expected id, found 'WHERE'")]
+  unmatched (       [(10, "missing ')' before ';'")]
+  == for =          [(7, "found '==', expected '='")]
+  missing operand   [(8, "missing value before ';'")]
+  misspelt SELECT   [(1, "'SELEC' is not a keyword, did you mean SELECT?")]
+  missing ;         [(5, "expected ;/where, found 'end of input'")]
+
+PANIC-MODE RECOVERY TRACE: SELECT name age FROM student WHERE age > 18 ;
+Stack (top first)          Input                                            Action
+Q $                        SELECT name age FROM student WHERE age > 18 ; $  Q → select Cols from id W ;
+select Cols from id W ; $  SELECT name age FROM student WHERE age > 18 ; $  match
+Cols from id W ; $         name age FROM student WHERE age > 18 ; $         Cols → id CR
+id CR from id W ; $        name age FROM student WHERE age > 18 ; $         match
+CR from id W ; $           age FROM student WHERE age > 18 ; $              error: skip 'age'
+CR from id W ; $           FROM student WHERE age > 18 ; $                  CR → ε
+from id W ; $              FROM student WHERE age > 18 ; $                  match
+id W ; $                   student WHERE age > 18 ; $                       match
+W ; $                      WHERE age > 18 ; $                               W → where C
+where C ; $                WHERE age > 18 ; $                               match
+C ; $                      age > 18 ; $                                     C → R CT
+R CT ; $                   age > 18 ; $                                     R → O relop O
+O relop O CT ; $           age > 18 ; $                                     O → id
+id relop O CT ; $          age > 18 ; $                                     match
+relop O CT ; $             > 18 ; $                                         match
+O CT ; $                   18 ; $                                           O → num
+num CT ; $                 18 ; $                                           match
+CT ; $                     ; $                                              CT → ε
+; $                        ; $                                              match
+[(3, "expected ,/from, found 'age'")]

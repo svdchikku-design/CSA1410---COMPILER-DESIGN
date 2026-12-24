@@ -1,0 +1,84 @@
+SHIFT-REDUCE for  id or id and id
+Stack          Input              Action
+               id or id and id $  shift 5
+id             or id and id $     reduce F → id
+F              or id and id $     reduce T → F
+T              or id and id $     reduce E → T
+E              or id and id $     shift 6
+E or           id and id $        shift 5
+E or id        and id $           reduce F → id
+E or F         and id $           reduce T → F
+E or T         and id $           shift 7
+E or T and     id $               shift 5
+E or T and id  $                  reduce F → id
+E or T and F   $                  reduce T → T and F
+E or T         $                  reduce E → E or T
+E              $                  accept
+
+shift/reduce:  E→E or E | id
+  conflicts: {'state 4, lookahead or': ['s3', 'r1']}
+
+reduce/reduce:  S→A | B ; A→id ; B→id
+  conflicts: {'state 4, lookahead $': ['r4', 'r3']}
+
+PRECEDENCE RELATION TABLE (row = terminal on stack, column = next input)
+a\b  id   or  and  ->  not  (    )    $
+id   err  >   >    >   err  err  >    >
+or   <    >   <    >   <    <    >    >
+and  <    >   >    >   <    <    >    >
+->   <    <   <    <   <    <    >    >
+not  <    >   >    >   <    <    >    >
+(    <    <   <    <   <    <    =    err
+)    err  >   >    >   err  err  >    >
+$    <    <   <    <   <    <    err  acc
+
+PARSE: id or id and id and id -> id -> id
+Stack                                                       Input                                 Action
+$                                                           id or id and id and id -> id -> id $  $ < id: shift
+$ id                                                        or id and id and id -> id -> id $     id > or: reduce id
+$ [id]                                                      or id and id and id -> id -> id $     $ < or: shift
+$ [id] or                                                   id and id and id -> id -> id $        or < id: shift
+$ [id] or id                                                and id and id -> id -> id $           id > and: reduce id
+$ [id] or [id]                                              and id and id -> id -> id $           or < and: shift
+$ [id] or [id] and                                          id and id -> id -> id $               and < id: shift
+$ [id] or [id] and id                                       and id -> id -> id $                  id > and: reduce id
+$ [id] or [id] and [id]                                     and id -> id -> id $                  and > and: reduce E and E
+$ [id] or [[id] and [id]]                                   and id -> id -> id $                  or < and: shift
+$ [id] or [[id] and [id]] and                               id -> id -> id $                      and < id: shift
+$ [id] or [[id] and [id]] and id                            -> id -> id $                         id > ->: reduce id
+$ [id] or [[id] and [id]] and [id]                          -> id -> id $                         and > ->: reduce E and E
+$ [id] or [[[id] and [id]] and [id]]                        -> id -> id $                         or > ->: reduce E or E
+$ [[id] or [[[id] and [id]] and [id]]]                      -> id -> id $                         $ < ->: shift
+$ [[id] or [[[id] and [id]] and [id]]] ->                   id -> id $                            -> < id: shift
+$ [[id] or [[[id] and [id]] and [id]]] -> id                -> id $                               id > ->: reduce id
+$ [[id] or [[[id] and [id]] and [id]]] -> [id]              -> id $                               -> < ->: shift
+$ [[id] or [[[id] and [id]] and [id]]] -> [id] ->           id $                                  -> < id: shift
+$ [[id] or [[[id] and [id]] and [id]]] -> [id] -> id        $                                     id > $: reduce id
+$ [[id] or [[[id] and [id]] and [id]]] -> [id] -> [id]      $                                     -> > $: reduce E -> E
+$ [[id] or [[[id] and [id]] and [id]]] -> [[id] -> [id]]    $                                     -> > $: reduce E -> E
+$ [[[id] or [[[id] and [id]] and [id]]] -> [[id] -> [id]]]  $                                     accept
+Tree: [[[id] or [[[id] and [id]] and [id]]] -> [[id] -> [id]]]
+
+PARSE: not id and ( id -> id ) or id
+Stack                                        Input                            Action
+$                                            not id and ( id -> id ) or id $  $ < not: shift
+$ not                                        id and ( id -> id ) or id $      not < id: shift
+$ not id                                     and ( id -> id ) or id $         id > and: reduce id
+$ not [id]                                   and ( id -> id ) or id $         not > and: reduce not E
+$ [not [id]]                                 and ( id -> id ) or id $         $ < and: shift
+$ [not [id]] and                             ( id -> id ) or id $             and < (: shift
+$ [not [id]] and (                           id -> id ) or id $               ( < id: shift
+$ [not [id]] and ( id                        -> id ) or id $                  id > ->: reduce id
+$ [not [id]] and ( [id]                      -> id ) or id $                  ( < ->: shift
+$ [not [id]] and ( [id] ->                   id ) or id $                     -> < id: shift
+$ [not [id]] and ( [id] -> id                ) or id $                        id > ): reduce id
+$ [not [id]] and ( [id] -> [id]              ) or id $                        -> > ): reduce E -> E
+$ [not [id]] and ( [[id] -> [id]]            ) or id $                        ( = ): shift
+$ [not [id]] and ( [[id] -> [id]] )          or id $                          ) > or: reduce ( E )
+$ [not [id]] and [[id] -> [id]]              or id $                          and > or: reduce E and E
+$ [[not [id]] and [[id] -> [id]]]            or id $                          $ < or: shift
+$ [[not [id]] and [[id] -> [id]]] or         id $                             or < id: shift
+$ [[not [id]] and [[id] -> [id]]] or id      $                                id > $: reduce id
+$ [[not [id]] and [[id] -> [id]]] or [id]    $                                or > $: reduce E or E
+$ [[[not [id]] and [[id] -> [id]]] or [id]]  $                                accept
+Tree: [[[not [id]] and [[id] -> [id]]] or [id]]

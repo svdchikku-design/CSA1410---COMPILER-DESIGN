@@ -1,0 +1,280 @@
+== ambiguous.y
+../ambiguous.y: warning: 81 shift/reduce conflicts [-Wconflicts-sr]
+#define YYNSTATES  55
+#define YYNRULES  26
+#define YYNNTS  6
+#define YYLAST   122
+== precedence.y
+conflicts: none
+#define YYNSTATES  55
+#define YYNRULES  26
+#define YYNNTS  6
+#define YYLAST   137
+== layered.y
+conflicts: none
+#define YYNSTATES  63
+#define YYNRULES  34
+#define YYNNTS  14
+#define YYLAST   71
+
+== states with conflicts in ambiguous.y
+State 27 conflicts: 8 shift/reduce
+State 29 conflicts: 8 shift/reduce
+State 42 conflicts: 8 shift/reduce
+State 43 conflicts: 8 shift/reduce
+State 44 conflicts: 8 shift/reduce
+State 45 conflicts: 8 shift/reduce
+State 46 conflicts: 1 shift/reduce
+State 47 conflicts: 8 shift/reduce
+State 48 conflicts: 8 shift/reduce
+State 49 conflicts: 8 shift/reduce
+State 50 conflicts: 8 shift/reduce
+
+== one conflicting state
+State 29
+
+   13 expr: expr • '+' expr
+   14     | expr • '-' expr
+   15     | expr • '*' expr
+   16     | expr • '/' expr
+   17     | expr • POW expr
+   18     | expr • CMP expr
+   19     | expr • AND expr
+   20     | expr • OR expr
+   21     | '-' expr •  [CMP, AND, OR, POW, ';', ')', '+', '-', '*', '/']
+
+    CMP  shift, and go to state 30
+    AND  shift, and go to state 31
+    OR   shift, and go to state 32
+    POW  shift, and go to state 33
+    '+'  shift, and go to state 35
+    '-'  shift, and go to state 36
+    '*'  shift, and go to state 37
+    '/'  shift, and go to state 38
+
+    CMP       [reduce using rule 21 (expr)]
+    AND       [reduce using rule 21 (expr)]
+    OR        [reduce using rule 21 (expr)]
+    POW       [reduce using rule 21 (expr)]
+    '+'       [reduce using rule 21 (expr)]
+    '-'       [reduce using rule 21 (expr)]
+    '*'       [reduce using rule 21 (expr)]
+    '/'       [reduce using rule 21 (expr)]
+    $default  reduce using rule 21 (expr)
+
+    shift/reduce conflict on token '+':
+       21 expr: '-' expr •
+       13 expr: expr • '+' expr
+      Example: '-' expr • '+' expr
+      Shift derivation
+        expr
+        ↳ 21: '-' expr
+                  ↳ 13: expr • '+' expr
+      Reduce derivation
+        expr
+        ↳ 13: expr             '+' expr
+              ↳ 21: '-' expr •
+
+    shift/reduce conflict on token '-':
+       21 expr: '-' expr •
+       14 expr: expr • '-' expr
+      Example: '-' expr • '-' expr
+      Shift derivation
+        expr
+        ↳ 21: '-' expr
+                  ↳ 14: expr • '-' expr
+      Reduce derivation
+        expr
+        ↳ 14: expr             '-' expr
+              ↳ 21: '-' expr •
+
+    shift/reduce conflict on token '*':
+       21 expr: '-' expr •
+       15 expr: expr • '*' expr
+      Example: '-' expr • '*' expr
+      Shift derivation
+        expr
+        ↳ 21: '-' expr
+                  ↳ 15: expr • '*' expr
+      Reduce derivation
+        expr
+        ↳ 15: expr             '*' expr
+              ↳ 21: '-' expr •
+
+    shift/reduce conflict on token '/':
+       21 expr: '-' expr •
+       16 expr: expr • '/' expr
+      Example: '-' expr • '/' expr
+      Shift derivation
+        expr
+        ↳ 21: '-' expr
+                  ↳ 16: expr • '/' expr
+      Reduce derivation
+        expr
+        ↳ 16: expr             '/' expr
+              ↳ 21: '-' expr •
+
+    shift/reduce conflict on token POW:
+       21 expr: '-' expr •
+       17 expr: expr • POW expr
+      Example: '-' expr • POW expr
+      Shift derivation
+        expr
+        ↳ 21: '-' expr
+                  ↳ 17: expr • POW expr
+      Reduce derivation
+        expr
+        ↳ 17: expr             POW expr
+              ↳ 21: '-' expr •
+
+    shift/reduce conflict on token CMP:
+       21 expr: '-' expr •
+       18 expr: expr • CMP expr
+      Example: '-' expr • CMP expr
+      Shift derivation
+        expr
+        ↳ 21: '-' expr
+                  ↳ 18: expr • CMP expr
+      Reduce derivation
+        expr
+        ↳ 18: expr             CMP expr
+              ↳ 21: '-' expr •
+
+    shift/reduce conflict on token AND:
+       21 expr: '-' expr •
+       19 expr: expr • AND expr
+      Example: '-' expr • AND expr
+      Shift derivation
+        expr
+        ↳ 21: '-' expr
+                  ↳ 19: expr • AND expr
+      Reduce derivation
+        expr
+        ↳ 19: expr             AND expr
+              ↳ 21: '-' expr •
+
+    shift/reduce conflict on token OR:
+       21 expr: '-' expr •
+       20 expr: expr • OR expr
+      Example: '-' expr • OR expr
+      Shift derivation
+        expr
+        ↳ 21: '-' expr
+                  ↳ 20: expr • OR expr
+      Reduce derivation
+        expr
+        ↳ 20: expr             OR expr
+              ↳ 21: '-' expr •
+
+
+
+
+== rr.y
+rr.y: warning: 1 reduce/reduce conflict [-Wconflicts-rr]
+rr.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+rr.y:5.5-35: warning: rule useless in parser due to conflicts [-Wother]
+    5 | b : ID { puts("reduced b -> ID"); } ;
+State 1
+
+    3 a: ID •  [$end]
+    4 b: ID •  [$end]
+
+    $end      reduce using rule 3 (a)
+    $end      [reduce using rule 4 (b)]
+    $default  reduce using rule 3 (a)
+
+    reduce/reduce conflict on token $end:
+        3 a: ID •
+        4 b: ID •
+      Example: ID •
+      First reduce derivation
+        s
+        ↳ 1: a
+             ↳ 3: ID •
+      Second reduce derivation
+        s
+        ↳ 2: b
+             ↳ 4: ID •
+
+
+
+
+== ifelse.y
+ifelse.y: warning: 1 shift/reduce conflict [-Wconflicts-sr]
+ifelse.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 6
+
+    1 s: IF COND s •  [$end, ELSE]
+    2  | IF COND s • ELSE s
+
+    ELSE  shift, and go to state 7
+
+    ELSE      [reduce using rule 1 (s)]
+    $default  reduce using rule 1 (s)
+
+    shift/reduce conflict on token ELSE:
+        1 s: IF COND s •
+        2 s: IF COND s • ELSE s
+      Example: IF COND IF COND s • ELSE s
+      Shift derivation
+        s
+        ↳ 1: IF COND s
+                     ↳ 2: IF COND s • ELSE s
+      Reduce derivation
+        s
+        ↳ 2: IF COND s                ELSE s
+                     ↳ 1: IF COND s •
+
+
+
+
+== sample run (precedence.y)
+(decl limit)
+(decl price)
+(decl qty)
+(decl fee)
+(= limit (- (* price (** qty 2)) fee))
+(ifelse (and (> limit 1000) (not (== qty 0))) (then-else (= limit (neg (** 2 2))) (= limit (** 2 (** 3 2)))))
+mid-rule action: condition reduced, body not yet read
+(while (< qty 10) (seq  (= qty (+ qty 1))))
+errors reported: 0
+
+== sample run (layered.y)
+(decl limit)
+(decl price)
+(decl qty)
+(decl fee)
+(= limit (- (* price (** qty 2)) fee))
+(ifelse (and (> limit 1000) (not (== qty 0))) (then-else (= limit (neg (** 2 2))) (= limit (** 2 (** 3 2)))))
+(while (< qty 10) (seq  (= qty (+ qty 1))))
+errors reported: 0
+
+== wrong-tree input with ambiguous.y
+(decl x)
+(= x (* 2 (+ 3 4)))
+(= x (- 10 (- 3 2)))
+errors reported: 0
+
+== wrong-tree input with precedence.y
+(decl x)
+(= x (+ (* 2 3) 4))
+(= x (- (- 10 3) 2))
+errors reported: 0
+
+== wrong-tree input with layered.y
+(decl x)
+(= x (+ (* 2 3) 4))
+(= x (- (- 10 3) 2))
+errors reported: 0
+
+== three mistakes (precedence.y)
+(decl a)
+(decl b)
+line 2: syntax error, unexpected '+'
+(error)
+line 3: syntax error, unexpected ')'
+(error)
+line 4: syntax error, unexpected ID
+(error)
+(= b 3)
+errors reported: 3

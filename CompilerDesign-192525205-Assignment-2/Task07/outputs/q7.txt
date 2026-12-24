@@ -1,0 +1,25 @@
+A. DIAGNOSIS
+  recursive descent: deepest nesting parsed = 331 (Python recursion limit 1000, 3 frames per level); required 100000
+  LL(1) table parser at depth 100000: maximum stack 300004 entries
+
+E. DEPTH, TIME AND PARSER MEMORY (best of 5; memory excludes the input token list)
+depth   tokens  recursive descent  LL(1) table          redesign            redesign stack
+100     401     0.04 ms / 0.00 MB  0.19 ms / 0.01 MB    0.06 ms / 0.00 MB   200
+300     1201    0.14 ms / 0.01 MB  0.58 ms / 0.02 MB    0.18 ms / 0.02 MB   600
+1000    4001    CRASH              2.09 ms / 0.06 MB    0.60 ms / 0.06 MB   2000
+10000   40001   CRASH              20.35 ms / 0.57 MB   6.10 ms / 0.66 MB   20000
+100000  400001  CRASH              203.17 ms / 5.84 MB  63.55 ms / 6.52 MB  200000
+
+E. ERROR REPORTING: 1000 files, 3 injected mistakes each (seed 2026)
+parser                     messages  genuine mistakes found  spurious  spurious per mistake  worst file
+original (stops at first)  1000      996/3000 (33.2%)        4         0.001                 1
+LL(1) naive restart        5065      2653/3000 (88.4%)       2412      0.804                 6
+redesign                   2774      2772/3000 (92.4%)       2         0.001                 1
+
+PLUG-IN TEST: add 'implies' with one table row
+  postfix of a implies b implies c or d : ['a', 'b', 'c', 'd', 'or', 'implies', 'implies']
+  postfix of a or b xor c and not d     : ['a', 'b', 'or', 'c', 'd', 'not', 'and', 'xor']
+
+SAME TREES: 500/500 random valid filters give identical postfix in both designs
+
+THROUGHPUT: budget at 50,000 files/hour = 72.0 ms per file per core; worst-case file = 64.1 ms -> 0.9 cores if every file were worst case
