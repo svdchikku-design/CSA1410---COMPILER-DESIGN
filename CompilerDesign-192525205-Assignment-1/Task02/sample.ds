@@ -1,0 +1,2 @@
+# medicine delivery mission
+MISSION med_run IF battery >= 40 AND wind < 25 AND time <= 18:30 THEN GOTO 13.0827 80.2707 ALT 120 LOG "Deliver medicine" ;

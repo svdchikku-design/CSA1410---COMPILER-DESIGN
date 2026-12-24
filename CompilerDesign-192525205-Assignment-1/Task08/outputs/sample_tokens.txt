@@ -1,0 +1,31 @@
+line 2     MISSION     MISSION
+line 2     IDENTIFIER  med_run
+line 2     IF          IF
+line 2     IDENTIFIER  battery
+line 2     RELOP       >=
+line 2     INTEGER     40
+line 2     AND         AND
+line 2     IDENTIFIER  wind
+line 2     RELOP       <
+line 2     INTEGER     25
+line 2     AND         AND
+line 2     IDENTIFIER  time
+line 2     RELOP       <=
+line 2     TIME        18:30
+line 2     THEN        THEN
+line 2     GOTO        GOTO
+line 2     DECIMAL     13.0827
+line 2     DECIMAL     80.2707
+line 2     ALT         ALT
+line 2     INTEGER     120
+line 2     LOG         LOG
+line 2     STRING      "Deliver medicine"
+line 2     SEMI        ;
+
+SYMBOL TABLE
+index  name                 first_line uses
+1      med_run              2          1
+2      battery              2          1
+4      time                 2          1
+3      wind                 2          1
+SUMMARY missions=1 lines=2 tokens=23 lex_errors=0 range_errors=0 time_ms=0.037

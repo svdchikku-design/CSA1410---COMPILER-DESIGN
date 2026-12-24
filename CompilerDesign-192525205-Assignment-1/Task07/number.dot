@@ -1,0 +1,2 @@
+digraph G{rankdir=LR;node[shape=circle,fontname=Helvetica];edge[fontname=Helvetica];s[shape=point];s->q0;
+q4[shape=doublecircle,label="q4*\nINT"];q5[shape=doublecircle,label="q5*\nDEC"];q0->qm[label="-"];qm->q1[label="digit"];q0->q1[label="digit"];q1->q1[label="digit"];q1->q4[label="other"];q1->q2[label="."];q2->q3[label="digit"];q3->q3[label="digit"];q3->q5[label="other"];}

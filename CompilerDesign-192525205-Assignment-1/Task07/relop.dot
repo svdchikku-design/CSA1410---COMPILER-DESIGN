@@ -1,0 +1,2 @@
+digraph G{rankdir=LR;node[shape=circle,fontname=Helvetica];edge[fontname=Helvetica];s[shape=point];s->q0;
+q2[shape=doublecircle,label="q2\nLE"];q3[shape=doublecircle,label="q3*\nLT"];q5[shape=doublecircle,label="q5\nGE"];q6[shape=doublecircle,label="q6*\nGT"];q8[shape=doublecircle,label="q8\nEQ"];q10[shape=doublecircle,label="q10\nNE"];q0->q1[label="<"];q1->q2[label="="];q1->q3[label="other"];q0->q4[label=">"];q4->q5[label="="];q4->q6[label="other"];q0->q7[label="="];q7->q8[label="="];q0->q9[label="!"];q9->q10[label="="];}

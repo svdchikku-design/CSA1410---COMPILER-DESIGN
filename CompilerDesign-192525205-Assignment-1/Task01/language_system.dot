@@ -1,0 +1,7 @@
+digraph G{rankdir=TB;node[shape=box,fontname=Helvetica];edge[fontname=Helvetica,fontsize=10];
+src[label="DroneScript mission file (.ds)"];pre[label="Preprocessor\nexpand depot constants, includes"];
+comp[label="DroneScript compiler (at ATMC)\nanalyse, reject unsafe missions, emit bytecode"];
+asm[label="Assembler\nmnemonics to binary bytecode"];link[label="Linker\njoin mission with shared route / geofence modules"];
+load[label="Loader\nupload verified image to drone"];vm[label="Small interpreter on flight controller\n(evaluates battery, wind, time at run time)"];
+rej[label="Error report to depot",style=dashed];
+src->pre->comp->asm->link->load->vm;comp->rej[label="errors"];}

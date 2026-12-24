@@ -1,0 +1,2 @@
+TIME: 10000 strings tried, 1440 accepted, from 00:00 to 23:59
+ALTITUDE: 0..999 tried, 121 accepted, from 0 to 120

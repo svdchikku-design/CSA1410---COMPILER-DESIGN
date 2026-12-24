@@ -1,0 +1,22 @@
+flex version 2.6.4 usage statistics:
+  scanner options: -vI8 -Cem -olex.yy.c
+  345/2000 NFA states
+  180/1000 DFA states (1221 words)
+  31 rules
+  Compressed tables always back-up
+  1/40 start conditions
+  174 epsilon states, 79 double epsilon states
+  50/100 character classes needed 623/750 words of storage, 0 reused
+  3647 state/nextstate pairs created
+  516/3131 unique/duplicate transitions
+  206/1000 base-def entries created
+  1061/2000 (peak 1949) nxt-chk entries created
+  234/2500 (peak 1040) template nxt-chk entries created
+  186 empty table entries
+  86 protos created
+  26 templates created, 102 uses
+  40/256 equivalence classes created
+  9/256 meta-equivalence classes created
+  54 (4 saved) hash collisions, 339 DFAs equal
+  1 sets of reallocations needed
+  2830 total table entries needed

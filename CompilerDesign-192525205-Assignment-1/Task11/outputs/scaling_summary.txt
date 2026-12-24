@@ -1,0 +1,4 @@
+    100 missions:     0.13 ms,   18.1 million tokens/s
+   1000 missions:     1.07 ms,   21.4 million tokens/s
+  10000 missions:    10.93 ms,   21.1 million tokens/s
+ 100000 missions:   167.81 ms,   13.7 million tokens/s

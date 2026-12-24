@@ -1,0 +1,4 @@
+100 missions: SUMMARY missions=100 lines=101 tokens=2303 lex_errors=1 range_errors=0 time_ms=0.127
+1000 missions: SUMMARY missions=1000 lines=1010 tokens=23039 lex_errors=10 range_errors=0 time_ms=0.572
+10000 missions: SUMMARY missions=10000 lines=10100 tokens=230399 lex_errors=100 range_errors=0 time_ms=5.430
+100000 missions: SUMMARY missions=100000 lines=101000 tokens=2303999 lex_errors=1000 range_errors=0 time_ms=97.019

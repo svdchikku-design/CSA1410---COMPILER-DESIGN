@@ -1,0 +1,72 @@
+PHASE 1 - LEXICAL ANALYSIS (token stream)
+<MISSION,MISSION> <IDENTIFIER,med_run> <IF,IF> <IDENTIFIER,battery> <RELOP,>=> <INTEGER,40> <AND,AND> <IDENTIFIER,wind> <RELOP,<> <INTEGER,25> <AND,AND> <IDENTIFIER,time> <RELOP,<=> <TIME,18:30> <THEN,THEN> <GOTO,GOTO> <DECIMAL,13.0827> <DECIMAL,80.2707> <ALT,ALT> <INTEGER,120> <LOG,LOG> <STRING,"Deliver medicine"> <SEMI,;>
+
+PHASE 2 - SYNTAX ANALYSIS (syntax tree)
+Mission(med_run)
+|-- If
+|   |-- AND
+|   |   |-- >=(battery, 40)
+|   |   |-- <(wind, 25)
+|   |   |-- <=(time, 18:30)
+|-- Then
+    |-- Goto(lat=13.0827, lon=80.2707)
+    |-- Alt(120)
+    |-- Log("Deliver medicine")
+
+PHASE 3 - SEMANTIC ANALYSIS
+  PASS  battery is declared (int percent)
+  PASS  battery >= 40 has compatible types
+  PASS  wind is declared (int km/h)
+  PASS  wind < 25 has compatible types
+  PASS  time is declared (time of day)
+  PASS  time <= 18:30 has compatible types
+  PASS  battery threshold within 0..100
+  PASS  latitude within -90..90
+  PASS  longitude within -180..180
+  PASS  altitude within 0..120 m
+
+PHASE 4 - INTERMEDIATE CODE (three-address code)
+  t1 = battery >= 40
+  t2 = wind < 25
+  t3 = time <= 18:30
+  t4 = t1 && t2
+  t5 = t4 && t3
+  ifFalse t5 goto L1
+  goto_wp 13.0827, 80.2707
+  set_alt 120
+  log "Deliver medicine"
+L1:
+
+PHASE 5 - OPTIMISATION (short-circuit jumps, no temporaries, time folded to minutes)
+  ifFalse battery >= 40 goto L1
+  ifFalse wind < 25 goto L1
+  ifFalse time <= 1110 goto L1
+  goto_wp 13.0827, 80.2707
+  set_alt 120
+  log "Deliver medicine"
+L1:
+
+PHASE 6 - CODE GENERATION (illustrative flight-controller bytecode)
+  LOAD  BATTERY
+  CMPI  40
+  JLT   END
+  LOAD  WIND
+  CMPI  25
+  JGE   END
+  LOAD  TIME
+  CMPI  1110
+  JGT   END
+  WAYPT 13.0827 80.2707
+  ALT   120
+  LOG   "Deliver medicine"
+END:
+  HALT
+
+SYMBOL TABLE
+  name      kind        type
+  med_run   mission     -
+  battery   sensor      int percent
+  wind      sensor      int km/h
+  time      sensor      time of day
+
+ERROR HANDLER: receives lexical, syntax and semantic errors with line numbers; this mission has none.

@@ -1,0 +1,6 @@
+line 1     SERIAL      3F9A1C07B2D4E86A
+line 1     ZONE        NFZ-TN-0421
+line 1     TIMESTAMP   2026-11-20T14:30:00Z
+line 2     SERIAL      ABCDEF0123456789
+line 3     SERIAL      1234567890123456
+SUMMARY missions=0 lines=3 tokens=5 lex_errors=0 range_errors=0 time_ms=0.023

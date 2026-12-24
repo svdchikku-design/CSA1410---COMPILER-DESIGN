@@ -1,0 +1,2 @@
+line 1     LEXICAL ERROR: malformed number: 3F9A1C07B2D4E86A
+Scanning stopped at first error.

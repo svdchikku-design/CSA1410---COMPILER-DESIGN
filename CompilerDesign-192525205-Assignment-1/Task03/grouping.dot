@@ -1,0 +1,4 @@
+digraph G{rankdir=TB;node[shape=box,fontname=Helvetica];
+subgraph cluster_f{label="Front end (common, at ATMC)";l[label="Lexical analysis"];s[label="Syntax analysis"];m[label="Semantic analysis"];i[label="Intermediate code"];l->s->m->i;}
+subgraph cluster_b{label="Back ends (one per flight controller)";a[label="Optimise + generate\ncontroller A"];b[label="Optimise + generate\ncontroller B"];c[label="Optimise + generate\ncontroller C"];}
+i->a;i->b;i->c;}

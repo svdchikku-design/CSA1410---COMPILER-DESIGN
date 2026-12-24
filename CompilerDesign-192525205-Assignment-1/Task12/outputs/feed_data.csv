@@ -1,0 +1,9 @@
+program,missions,lines,tokens,lex_errors,range_errors,time_ms
+scanner,100,200,2700,0,0,0.163
+scanner_full,100,200,2700,0,0,0.091
+scanner,1000,2000,27000,0,0,1.374
+scanner_full,1000,2000,27000,0,0,0.622
+scanner,10000,20000,270000,0,0,14.016
+scanner_full,10000,20000,270000,0,0,6.516
+scanner,100000,200000,2700000,0,0,187.902
+scanner_full,100000,200000,2700000,0,0,110.900

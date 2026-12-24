@@ -1,0 +1,2 @@
+digraph G{rankdir=LR;node[shape=circle,fontname=Helvetica];edge[fontname=Helvetica];s[shape=point];s->q0;
+q2[shape=doublecircle,label="q2*"];q0->q1[label="letter | _"];q1->q1[label="letter | digit | _"];q1->q2[label="other\n(then keyword lookup)"];}

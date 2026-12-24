@@ -1,0 +1,26 @@
+case              expected  got       result
+keywords          accept    accept    PASS
+sample            accept    accept    PASS
+comments          accept    accept    PASS
+time 00:00        accept    accept    PASS
+time 23:59        accept    accept    PASS
+time 24:00        reject    reject    PASS
+time 12:60        reject    reject    PASS
+time 25:61        reject    reject    PASS
+lat/lon 0.0       accept    accept    PASS
+lat 90.0          accept    accept    PASS
+lat -90.0         accept    accept    PASS
+lon 180.0         accept    accept    PASS
+lon -180.0        accept    accept    PASS
+lat 90.1          reject    reject    PASS
+lon -180.1        reject    reject    PASS
+alt 0             accept    accept    PASS
+alt 120           accept    accept    PASS
+alt 121           reject    reject    PASS
+121 outside ALT   accept    accept    PASS
+open string       reject    reject    PASS
+illegal $         reject    reject    PASS
+13.08.27          reject    reject    PASS
+12abc             reject    reject    PASS
+
+23/23 passed

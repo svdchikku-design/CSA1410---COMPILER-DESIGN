@@ -1,0 +1,16 @@
+line 1     IDENTIFIER  time
+line 1     RELOP       <=
+line 1     LEXICAL ERROR: invalid time (00:00 to 23:59): 25:61
+line 1     ERROR       25:61
+line 2     LOG         LOG
+line 2     LEXICAL ERROR: unterminated string: "Battery low ;
+line 2     ERROR       "Battery low ;
+line 3     IDENTIFIER  battery
+line 3     RELOP       >=
+line 3     INTEGER     40
+line 3     LEXICAL ERROR: illegal character: $
+line 3     ERROR       $
+line 3     IDENTIFIER  wind
+line 3     RELOP       <
+line 3     INTEGER     25
+SUMMARY missions=0 lines=3 tokens=12 lex_errors=3 range_errors=0 time_ms=0.028
