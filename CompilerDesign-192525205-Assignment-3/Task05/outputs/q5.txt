@@ -1,0 +1,46 @@
+STEP BY STEP  a = b + c * d
+  1. mkLeaf(id, b)
+  2. mkLeaf(id, c)
+  3. mkLeaf(id, d)
+  4. mkNode('*', c, d)
+  5. mkNode('+', b, (* c d))
+  6. mkLeaf(id, a)
+  7. mkNode('=', a, (+ b (* c d)))
+
+PARSE TREE
+S
+|- id(a)
+|- =
+`- E
+   |- E
+   |  `- T
+   |     `- F
+   |        `- id(b)
+   |- +
+   `- T
+      |- T
+      |  `- F
+      |     `- id(c)
+      |- *
+      `- F
+         `- id(d)
+
+AST: (= a (+ b (* c d)))
+
+NODE COUNTS (parse tree counts every non-terminal and terminal leaf)
+  input                 parse  AST   ratio  same AST top-down
+  a=b                   7      3     2.33   True
+  a=b+c                 12     5     2.40   True
+  a=b+c*d               16     7     2.29   True
+  a=b+c*d+e             21     9     2.33   True
+  a=b+c*d+e*f           25     11    2.27   True
+  a=b+c*d+e*f+g         30     13    2.31   True
+  a=(b+c)*(d+e)*f       35     11    3.18   True
+  a=((((b))))           27     3     9.00   True
+  500 random inputs: top-down and bottom-up ASTs identical: 500 / 500
+
+MEMORY HELD (tracemalloc)
+  terms=10    parse nodes=92     AST nodes=41     parse tree     18.3 KB   AST     3.6 KB
+  terms=100   parse nodes=902    AST nodes=401    parse tree    225.5 KB   AST    26.2 KB
+  terms=500   parse nodes=4502   AST nodes=2001   parse tree   1217.9 KB   AST   126.2 KB
+  terms=1000  parse nodes=9002   AST nodes=4001   parse tree   2475.6 KB   AST   360.5 KB

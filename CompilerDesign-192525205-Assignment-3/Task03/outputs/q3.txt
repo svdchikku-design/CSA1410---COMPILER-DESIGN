@@ -1,0 +1,15 @@
+DEPENDENCY GRAPH  float a, b: 7 attribute instances, 6 edges
+  edges: T.type→L1.in, L1.in→L2.in, id2(b).lexval→id2(b).entry, L1.in→id2(b).entry, id1(a).lexval→id1(a).entry, L2.in→id1(a).entry
+  order A: T.type , L1.in , L2.in , id1(a).lexval , id1(a).entry , id2(b).lexval , id2(b).entry
+  order B: id2(b).lexval , id1(a).lexval , T.type , L1.in , id2(b).entry , L2.in , id1(a).entry
+  valid orders: 66
+  distinct symbol tables over all orders: 1 {(('a', 'real'), ('b', 'real'))}
+
+DEPENDENCY GRAPH  2+3*4: 11 attribute instances, 10 edges
+  edges: E2.val→E1.val, T2.val→E1.val, T1.val→E2.val, F1.val→T1.val, digit1(2).lexval→F1.val, T3.val→T2.val, F3.val→T2.val, F2.val→T3.val, digit2(3).lexval→F2.val, digit3(4).lexval→F3.val
+  order A: digit1(2).lexval , F1.val , T1.val , E2.val , digit2(3).lexval , F2.val , T3.val , digit3(4).lexval , F3.val , T2.val , E1.val
+  order B: digit3(4).lexval , F3.val , digit2(3).lexval , F2.val , T3.val , T2.val , digit1(2).lexval , F1.val , T1.val , E2.val , E1.val
+  valid orders enumerated (cap 2000): 2000; root value over 200 of them: {14}
+
+CYCLIC SDD:  A -> B   A.s = B.i ;  B.i = A.s + 1
+   cycle detected in dependency graph

@@ -1,0 +1,45 @@
+LALR(1) conflicts in marker grammar: 0
+
+STACK for int x , y
+  stack (symbol{attribute})               input         action
+  -                                       int x , y $   shift
+  int                                     x , y $       reduce T → int
+  T{integer}                              x , y $       reduce M → ε   M.in = val[top] = integer
+  T{integer} M{integer}                   x , y $       shift
+  T{integer} M{integer} id{x}             , y $         reduce L → id   addType(x, val[top-1].in = integer)
+  T{integer} M{integer} L                 , y $         shift
+  T{integer} M{integer} L ,               y $           shift
+  T{integer} M{integer} L , id{y}          $            reduce L → L , id   addType(y, val[top-3].in = integer)
+  T{integer} M{integer} L                  $            reduce D → T M L
+  D                                        $            accept
+  symbol table: {'x': 'integer', 'y': 'integer'}
+
+WHEN IT FAILS: right-recursive L -> id , L | id  (position of T below the handle)
+  1 identifier(s): first reduction L -> id happens with T 1 slot(s) below the top -> depth depends on input
+  2 identifier(s): first reduction L -> id happens with T 3 slot(s) below the top -> depth depends on input
+  3 identifier(s): first reduction L -> id happens with T 5 slot(s) below the top -> depth depends on input
+  5 identifier(s): first reduction L -> id happens with T 9 slot(s) below the top -> depth depends on input
+
+  S -> a A C | b A B C ; C.s = f(A.s): A is at top-1 in one context and top-2 in the other.
+  marker-induced conflict example  S -> M a b | N a c : 1 conflicting cell(s)
+
+THREE-ADDRESS CODE  x = a + b * c - d
+  t1 = b * c
+  t2 = a + t1
+  t3 = t2 - d
+  x = t3
+
+IF-ELSE  if (a < b) x = y + z; else x = w;    S.next=L1 B.true=L2 B.false=L3
+  if a < b goto L2
+  goto L3
+  L2:
+  t1 = y + z
+  x = t1
+  goto L1
+  L3:
+  x = w
+  L1:
+
+CONCATENATION ORDER: executing the code with a=2 b=3 c=4 d=1
+  correct order              x = 13
+  first two lines swapped    fails: name 't1' is not defined

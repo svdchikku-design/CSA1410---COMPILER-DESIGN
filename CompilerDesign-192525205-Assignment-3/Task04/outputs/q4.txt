@@ -1,0 +1,79 @@
+ACTION SEQUENCE for a + b * (c - d)
+  reduce F → id       { print a }    output: a
+  reduce T → F        (no output)    output: a
+  reduce E → T        (no output)    output: a
+  reduce F → id       { print b }    output: a b
+  reduce T → F        (no output)    output: a b
+  reduce F → id       { print c }    output: a b c
+  reduce T → F        (no output)    output: a b c
+  reduce E → T        (no output)    output: a b c
+  reduce F → id       { print d }    output: a b c d
+  reduce T → F        (no output)    output: a b c d
+  reduce E → E - T    { print - }    output: a b c d -
+  reduce F → ( E )    (no output)    output: a b c d -
+  reduce T → T * F    { print * }    output: a b c d - *
+  reduce E → E + T    { print + }    output: a b c d - * +
+
+VERIFICATION
+  infix         postfix                   expected                  actions  operators  result
+  a+b*(c-d)     a b c d - * +             a b c d - * +             7        3          PASS
+  a+b           a b +                     a b +                     3        1          PASS
+  2+3*4         2 3 4 * +                 2 3 4 * +                 5        2          PASS
+  (a+b)*c       a b + c *                 a b + c *                 5        2          PASS
+  a-b-c         a b - c -                 a b - c -                 5        2          PASS
+  a/b*c         a b / c *                 a b / c *                 5        2          PASS
+  a-(b-c)       a b c - -                 a b c - -                 5        2          PASS
+  ((a))         a                         a                         1        0          PASS
+  a*b+c*d-e/f   a b * c d * + e f / -     a b * c d * + e f / -     11       5          PASS
+  a+            rejected: ERROR at token 3 '$'
+  a b           rejected: ERROR at token 2 'id'
+  (a+b          rejected: ERROR at token 5 '$'
+
+ACTIONS vs SIZE (a+a+...+a)
+  operands=2    operators=1    actions=3
+  operands=4    operators=3    actions=7
+  operands=8    operators=7    actions=15
+  operands=16   operators=15   actions=31
+  operands=32   operators=31   actions=63
+  operands=64   operators=63   actions=127
+
+SAME ORDER AS Q1 EVALUATION
+  a+b*(c-d): operators in postfix = - * + ; order of val combinations = - * +
+  a*b+c*d-e/f: operators in postfix = * * + / - ; order of val combinations = * * + / -
+
+RIGHT-RECURSIVE (top-down) scheme and MID-PRODUCTION action
+  a+b          action after T: a b +              action before T: a + b
+  a-b-c        action after T: a b - c -          action before T: a - b - c
+  a+b*(c-d)    action after T: a b c d - * +      action before T: a + b * c - d
+
+PARSE TREE WITH ACTION NODES for a + b * (c - d)  (#k = execution order)
+E
+|- E
+|  `- T
+|     `- F
+|        |- id(a)
+|        `- {print a} #1
+|- +
+|- T
+|  |- T
+|  |  `- F
+|  |     |- id(b)
+|  |     `- {print b} #2
+|  |- *
+|  |- F
+|  |  |- (
+|  |  |- E
+|  |  |  |- E
+|  |  |  |  `- T
+|  |  |  |     `- F
+|  |  |  |        |- id(c)
+|  |  |  |        `- {print c} #3
+|  |  |  |- -
+|  |  |  |- T
+|  |  |  |  `- F
+|  |  |  |     |- id(d)
+|  |  |  |     `- {print d} #4
+|  |  |  `- {print -} #5
+|  |  `- )
+|  `- {print *} #6
+`- {print +} #7

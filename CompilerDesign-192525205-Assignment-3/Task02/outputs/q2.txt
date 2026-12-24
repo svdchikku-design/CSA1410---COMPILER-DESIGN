@@ -1,0 +1,45 @@
+ANNOTATED PARSE TREE  float a, b, c
+D
+|- T  [type=real]
+|  `- float
+`- L  [in=real]
+   |- L  [in=real]
+   |  |- L  [in=real]
+   |  |  `- id(a)  [entry=added]
+   |  |- ,
+   |  `- id(b)  [entry=added]
+   |- ,
+   `- id(c)  [entry=added]
+actions: addType(a,real); addType(b,real); addType(c,real)
+symbol table: {'a': 'real', 'b': 'real', 'c': 'real'}
+
+TEST CASES
+  int x , y          table={'x': 'integer', 'y': 'integer'} errors=[]
+  float a , b        table={'a': 'real', 'b': 'real'} errors=[]
+  int a , a          table={'a': 'integer'} errors=["error: 'a' redeclared"]
+  float p , p , q    table={'p': 'real', 'q': 'real'} errors=["error: 'p' redeclared"]
+  int m              table={'m': 'integer'} errors=[]
+  float , a          rejected: ERROR at token 2 ','
+  int a b            rejected: ERROR at token 3 'id'
+
+UNDECLARED USE
+  lookup(x) -> integer
+  lookup(z) -> error: undeclared identifier
+
+ACTION RUN BEFORE L.in IS COMPUTED
+  evaluation fails: attribute in has no value (the rule L.in = T.type was removed)
+
+RIGHT-RECURSIVE  D -> T L ; L -> id R ; R -> , id R | ε   (float a, b, c)
+D
+|- T  [type=real]
+|  `- float
+`- L  [in=real]
+   |- id(a)  [entry=added]
+   `- R  [in=real]
+      |- ,
+      |- id(b)  [entry=added]
+      `- R  [in=real]
+         |- ,
+         |- id(c)  [entry=added]
+         `- R  [in=real]
+symbol table: {'a': 'real', 'b': 'real', 'c': 'real'}

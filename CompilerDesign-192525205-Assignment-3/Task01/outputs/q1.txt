@@ -1,0 +1,66 @@
+ANNOTATED PARSE TREE  3*(4+5)-6/2   value=24 height=7 nodes=27 val-evaluations=16
+E  [height=7 val=24]
+|- E  [height=6 val=27]
+|  `- T  [height=5 val=27]
+|     |- T  [height=1 val=3]
+|     |  `- F  [height=0 val=3]
+|     |     `- digit(3)
+|     |- *
+|     `- F  [height=4 val=9]
+|        |- (
+|        |- E  [height=3 val=9]
+|        |  |- E  [height=2 val=4]
+|        |  |  `- T  [height=1 val=4]
+|        |  |     `- F  [height=0 val=4]
+|        |  |        `- digit(4)
+|        |  |- +
+|        |  `- T  [height=1 val=5]
+|        |     `- F  [height=0 val=5]
+|        |        `- digit(5)
+|        `- )
+|- -
+`- T  [height=2 val=3]
+   |- T  [height=1 val=6]
+   |  `- F  [height=0 val=6]
+   |     `- digit(6)
+   |- /
+   `- F  [height=0 val=2]
+      `- digit(2)
+
+VALIDATION (hand value worked before running)
+expression       hand    program  height  tree nodes  val evals  result
+7                7       7        2       4           3          PASS  
+1+2*3            7       7        3       13          8          PASS  
+(1+2)*3          9       9        7       18          11         PASS  
+9-4-2            3       3        4       14          9          PASS  
+8/4/2            1       1        4       12          7          PASS  
+2*(3+4)-5        9       9        7       23          14         PASS  
+((2+3)*(4-1))/5  3       3        11      37          22         PASS  
+6/2+3*4-1        14      14       5       22          13         PASS  
+3*(4+5)-6/2      24      24       7       27          16         PASS  
+1+               reject  reject   -       -           -          PASS  
+(3+4             reject  reject   -       -           -          PASS  
+2a               reject  reject   -       -           -          PASS  
+
+CHAIN 1+1+...  : growth with number of terms n
+n   tokens  L height  L nodes  L evals  R height  R nodes
+1   1       2         4        3        3         6      
+2   3       3         9        6        4         12     
+3   5       4         14       9        5         18     
+4   7       5         19       12       6         24     
+5   9       6         24       15       7         30     
+6   11      7         29       18       8         36     
+8   15      9         39       24       10        48     
+10  19      11        49       30       12        60     
+20  39      21        99       60       22        120    
+40  79      41        199      120      42        240    
+
+LEFT vs RIGHT recursive grammar, same expressions
+expression   value L/R  height L/R  nodes L/R
+7            7/7        2/3         4/6      
+1+2*3        7/7        3/5         13/16    
+(1+2)*3      9/9        7/7         18/23    
+9-4-2        3/3        4/5         14/18    
+8/4/2        1/1        4/5         12/14    
+2*(3+4)-5    9/9        7/8         23/29    
+3*(4+5)-6/2  24/24      7/8         27/33    

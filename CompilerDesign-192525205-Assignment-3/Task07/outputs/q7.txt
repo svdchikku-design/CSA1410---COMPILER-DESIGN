@@ -1,0 +1,124 @@
+SOURCE
+int a, b;
+float x;
+a = 3;
+b = a * 2 + 1;
+x = a + b * 2.5;
+if (a < b) { a = a + 1; } else b = b - 1;
+while (a > 0) a = a - 1;
+
+SYMBOL TABLE: {'a': 'int', 'b': 'int', 'x': 'float'}
+ERRORS: none
+
+THREE-ADDRESS CODE
+  a = 3
+  t1 = a * 2
+  t2 = t1 + 1
+  b = t2
+  t3 = inttofloat b
+  t4 = t3 * 2.5
+  t5 = inttofloat a
+  t6 = t5 + t4
+  x = t6
+  if a < b goto L2
+  goto L3
+  L2:
+  t7 = a + 1
+  a = t7
+  goto L1
+  L3:
+  t8 = b - 1
+  b = t8
+  L1:
+  L5:
+  if a > 0 goto L6
+  goto L4
+  L6:
+  t9 = a - 1
+  a = t9
+  goto L5
+  L4:
+  Lend:
+
+ANNOTATED PARSE TREE
+program  [next=Lend]
+|- decl  [in=int next=Lend]
+|  |- type(int)
+|  |- id(a)  [in=int entry=a]
+|  `- id(b)  [in=int entry=b]
+|- decl  [in=float next=Lend]
+|  |- type(float)
+|  `- id(x)  [in=float entry=x]
+|- assign  [next=Lend]
+|  |- id(a)
+|  `- num(3)  [type=int place=3]
+|- assign  [next=Lend]
+|  |- id(b)
+|  `- expr  [type=int place=t2]
+|     |- expr  [type=int place=t1]
+|     |  |- id(a)  [type=int place=a]
+|     |  |- *
+|     |  `- num(2)  [type=int place=2]
+|     |- +
+|     `- num(1)  [type=int place=1]
+|- assign  [next=Lend]
+|  |- id(x)
+|  `- expr  [type=float place=t6]
+|     |- id(a)  [type=int place=a]
+|     |- +
+|     `- expr  [type=float place=t4]
+|        |- id(b)  [type=int place=b]
+|        |- *
+|        `- num(2.5)  [type=float place=2.5]
+|- if  [next=L1]
+|  |- cond  [true=L2 false=L3]
+|  |  |- id(a)  [type=int place=a]
+|  |  |- <
+|  |  `- id(b)  [type=int place=b]
+|  |- block  [next=L1]
+|  |  `- assign  [next=L1]
+|  |     |- id(a)
+|  |     `- expr  [type=int place=t7]
+|  |        |- id(a)  [type=int place=a]
+|  |        |- +
+|  |        `- num(1)  [type=int place=1]
+|  `- assign  [next=L1]
+|     |- id(b)
+|     `- expr  [type=int place=t8]
+|        |- id(b)  [type=int place=b]
+|        |- -
+|        `- num(1)  [type=int place=1]
+`- while  [next=L4]
+   |- cond  [true=L6 false=L4]
+   |  |- id(a)  [type=int place=a]
+   |  |- >
+   |  `- num(0)  [type=int place=0]
+   `- assign  [next=L5]
+      |- id(a)
+      `- expr  [type=int place=t9]
+         |- id(a)  [type=int place=a]
+         |- -
+         `- num(1)  [type=int place=1]
+
+DEPENDENCY GRAPH: 74 attribute instances, 51 edges, unresolved dependencies: 0
+  topological order exists: True (so no cycle)
+  every edge points forward in one left-to-right pass: True
+
+RUNNING THE GENERATED CODE: {'a': 0, 'b': 7, 'x': 20.5}
+
+TEST CASES
+  valid nested     PASS  {'s': 12} []
+  if without else  PASS  {'a': 11} []
+  int to float     PASS  {'f': 4.0} []
+  duplicate        PASS   ["duplicate declaration of 'a'"]
+  undeclared       PASS   ["undeclared variable 'b'"]
+  float to int     PASS   ["type error: cannot assign float to int 'c'"]
+  three errors     PASS   ["duplicate declaration of 'a'", "undeclared variable 'b'", "type error: cannot assign float to int 'a'"]
+  syntax error     PASS  operand expected, found ';'
+
+ONE-PASS vs TWO-PASS (best of 5; peak memory by tracemalloc, token list excluded)
+  statements tokens   TAC lines  one-pass ms  two-pass ms  one-pass MB  two-pass MB  same code
+  100        1255     601        0.97         0.35         0.04         0.04         True
+  1000       12505    6001       9.75         3.70         0.36         0.48         True
+  10000      125005   60001      98.47        41.71        3.60         8.26         True
+  50000      625005   300001     493.25       388.96       18.26        43.12        True
