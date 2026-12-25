@@ -1,0 +1,22 @@
+PREDICTION (made before running)
+  smallest k with no spill: Order 1 = 4, Order 2 = 3
+  k=2: Order 1 first spills at t3 (t1, t2 occupy both registers); Order 2 at t4 (t5 and t3 occupy both)
+  k=3: Order 1 first spills at t4; Order 2 no spill.   k=4: no spill in either
+
+Order 1: t1 = a + b; t2 = c + d; t3 = e + f; t4 = g + h; t5 = t1 * t2; t6 = t3 * t4; r = t5 - t6
+  maximum temporaries alive at once: 4
+  k=2: loads=6 stores=4 spills=3 cost=32 first spill: (3) t3 = e + f  (spills t1)
+  k=3: loads=5 stores=2 spills=1 cost=25 first spill: (4) t4 = g + h  (spills t3)
+  k=4: loads=4 stores=1 spills=0 cost=21 first spill: none
+
+Order 2: t1 = a + b; t2 = c + d; t5 = t1 * t2; t3 = e + f; t4 = g + h; t6 = t3 * t4; r = t5 - t6
+  maximum temporaries alive at once: 3
+  k=2: loads=5 stores=2 spills=1 cost=25 first spill: (5) t4 = g + h  (spills t5)
+  k=3: loads=4 stores=1 spills=0 cost=21 first spill: none
+  k=4: loads=4 stores=1 spills=0 cost=21 first spill: none
+
+Own chain expression: t1 = a + b; t2 = t1 * c; t3 = t2 - d; t4 = t3 + e; t5 = t4 * f; t6 = t5 - g; r = t6 + h
+  maximum temporaries alive at once: 1
+  k=1: loads=1 stores=1 spills=0 cost=18 first spill: none
+  k=2: loads=1 stores=1 spills=0 cost=18 first spill: none
+  k=3: loads=1 stores=1 spills=0 cost=18 first spill: none

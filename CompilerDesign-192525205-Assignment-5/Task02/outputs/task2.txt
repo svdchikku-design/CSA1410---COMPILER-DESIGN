@@ -1,0 +1,41 @@
+LEADERS
+  leader (1): first instruction
+  leader (3): target of the jump at (8)
+  leader (4): follows the jump at (3)
+  leader (7): follows the jump at (6)
+  leader (9): target of the jump at (6); follows the jump at (8)
+  leader (11): target of the jump at (3); follows the jump at (10)
+  leader (12): target of the jump at (10)
+
+LEADERS if (8) is goto (4)
+  leader (1): first instruction
+  leader (4): follows the jump at (3); target of the jump at (8)
+  leader (7): follows the jump at (6)
+  leader (9): target of the jump at (6); follows the jump at (8)
+  leader (11): target of the jump at (3); follows the jump at (10)
+  leader (12): target of the jump at (10)
+
+BLOCKS
+  B1 = (1)-(2)   succ ['B2']   pred []
+  B2 = (3)-(3)   succ ['B6', 'B3']   pred ['B1', 'B4']
+  B3 = (4)-(6)   succ ['B5', 'B4']   pred ['B2']
+  B4 = (7)-(8)   succ ['B2']   pred ['B3']
+  B5 = (9)-(10)   succ ['B7']   pred ['B3']
+  B6 = (11)-(11)   succ ['B7']   pred ['B2']
+  B7 = (12)-(12)   succ []   pred ['B5', 'B6']
+edges: 8
+
+NEXT USE (4)-(6)   (live at exit: program variables; temporaries dead)
+  (4) t1 = 4 * i                  i: live | t1: live, next use (5)
+  (5) t2 = a[t1]                  t1: dead | t2: live, next use (6)
+  (6) if t2 == key goto (9)       key: live | t2: dead
+
+NEXT USE (7)-(8)   (live at exit: program variables; temporaries dead)
+  (7) i = i + 1                   i: live
+  (8) goto (3)                    
+
+NEXT USE (4)-(6) with t3 = t1 + t2 inserted before the test (test renumbered 7)   (live at exit: program variables; temporaries dead)
+  (4) t1 = 4 * i                  i: live | t1: live, next use (5)
+  (5) t2 = a[t1]                  t1: live, next use (6) | t2: live, next use (6)
+  (6) t3 = t1 + t2                t1: dead | t2: live, next use (7) | t3: dead
+  (7) if t2 == key goto (9)       key: live | t2: dead

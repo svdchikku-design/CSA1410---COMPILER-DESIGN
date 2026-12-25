@@ -1,0 +1,23 @@
+LEVELS
+  program   level           TAC in  TAC out target  cost  bytes  executed  run cost   effort
+  search    none            12      12      30      49    98     99        162        12
+  search    size            12      12      26      41    82     79        122        199
+  search    speed           12      13      27      42    84     64        101        213
+  sensor    none            10      10      29      53    106    29        53         10
+  sensor    size            10      6       13      21    42     13        21         100
+  sensor    speed           10      6       13      21    42     13        21         106
+  sum loop  none            8       8       21      34    68     711       1167       8
+  sum loop  size            8       8       19      30    60     660       1016       124
+  sum loop  speed           8       9       19      30    60     509       814        134
+
+COUNTER-CASE 1: global CSE and pass order (size level variants)
+  program   level           TAC in  TAC out target  cost  bytes  executed  run cost   effort
+  search    dead,dag,dead       TAC 12   target 26   cost 41   effort 199
+  sensor    dead,dag,dead       TAC 6    target 13   cost 21   effort 100
+  sum loop  dead,dag,dead       TAC 8    target 19   cost 30   effort 124
+  search    dead,dag,cse,dead   TAC 12   target 26   cost 41   effort 257
+  sensor    dead,dag,cse,dead   TAC 7    target 14   cost 22   effort 127
+  sum loop  dead,dag,cse,dead   TAC 8    target 19   cost 30   effort 161
+  search    dead,cse,dag,dead   TAC 12   target 26   cost 41   effort 257
+  sensor    dead,cse,dag,dead   TAC 6    target 14   cost 23   effort 132
+  sum loop  dead,cse,dag,dead   TAC 8    target 19   cost 30   effort 161

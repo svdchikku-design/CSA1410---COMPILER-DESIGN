@@ -1,0 +1,31 @@
+DropUnused deletes: ['t5 = t4 + 1', 'x = y * 2']
+leaves: ['t1 = a + b', 't2 = t1 * c', 't4 = t2 * 3', 'x = t2 + 1', 'y = t1 - x']
+
+BLOCK 1  live on exit ['x', 'y']
+  DAG nodes: n0:a names=[]  n1:b names=[]  n2:+[0, 1] names=['t1']  n3:c names=[]  n4:*[2, 3] names=['t2']  n5:3 names=[]  n6:*[4, 5] names=['t4']  n7:1 names=[]  n8:+[6, 7] names=['t5']  n9:+[4, 7] names=[]  n10:-[2, 9] names=['y']  n11:2 names=[]  n12:*[10, 11] names=['x']
+    x: strength reduction possible (y * 2 = y + y)
+  optimised: t1 = a + b; t2 = t1 * c; t3 = t2 + 1; y = t1 - t3; x = y * 2   (7 -> 5 statements, 2 removed)
+  same results: {'x': (-32, -32), 'y': (-16, -16)}
+
+BLOCK 2  live on exit ['w']
+  DAG nodes: n0:k names=['p1', 'p5']  n1:0 names=[]  n2:3 names=[]  n3:4 names=[]  n4:12 names=['p2']  n5:*[0, 4] names=['p3']  n6:m names=[]  n7:2 names=[]  n8:*[6, 7] names=['p4']  n9:+[5, 0] names=['w']
+    p1: algebraic identity (p1 = k + 0)
+    p2: constant folding -> 12
+    p4: strength reduction possible (m * 2 = m + m)
+    p5: algebraic identity (p5 = k + 0)
+  optimised: t1 = k * 12; w = t1 + k   (6 -> 2 statements, 4 removed)
+  same results: {'w': (65, 65)}
+
+PEEPHOLE on a sample
+before
+    ST  x, R0
+    LD  R0, x
+    ADD R0, #0
+    JMP B9
+B9:
+    MUL R0, #1
+    ST  y, R0
+after
+    ST  x, R0
+B9:
+    ST  y, R0

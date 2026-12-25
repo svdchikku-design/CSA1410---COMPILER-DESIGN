@@ -1,0 +1,66 @@
+CORRECTNESS (three-address result vs generated code, k = 2)
+  PASS  search, key present        expected {'found': 2, 'miss': 0, 'pos': 3} got {'found': 2, 'miss': 0, 'pos': 3}   catches: loop, both exits, indexed load
+  PASS  search, key absent         expected {'found': -1, 'miss': 1, 'pos': 0} got {'found': -1, 'miss': 1, 'pos': 0}   catches: exit through the bound test
+  PASS  self update x = y - x      expected {'x': 7} got {'x': 7}   catches: old value of x must be read before x is redefined
+  PASS  jump to last instruction   expected {'r': 2, 's': 1} got {'r': 2, 's': 1}   catches: block boundaries and a one-instruction block
+  PASS  empty program              expected {} got {}   catches: no blocks must not crash
+  PASS  register pressure          expected {'w': 830} got {'w': 830}   catches: forces spills and victim choice
+
+MEASUREMENTS: search, key present   blocks=7 edges=8
+  k  version   instr  loads  stores  spills  regs  cost  executed
+  2  1 LRU     26     7      6       0       2     41    45
+  2  2 next-use26     7      6       0       2     41    45
+  3  1 LRU     26     7      6       0       2     41    45
+  3  2 next-use26     7      6       0       2     41    45
+  4  1 LRU     26     7      6       0       2     41    45
+  4  2 next-use26     7      6       0       2     41    45
+  6  1 LRU     26     7      6       0       2     41    45
+  6  2 next-use26     7      6       0       2     41    45
+
+MEASUREMENTS: register pressure   blocks=1 edges=0
+  k  version   instr  loads  stores  spills  regs  cost  executed
+  2  1 LRU     17     5      4       3       2     33    17
+  2  2 next-use16     4      4       3       2     31    16
+  3  1 LRU     15     4      3       2       3     28    15
+  3  2 next-use15     4      3       2       3     28    15
+  4  1 LRU     14     4      2       1       4     25    14
+  4  2 next-use14     4      2       1       4     25    14
+  6  1 LRU     14     4      1       0       5     23    14
+  6  2 next-use14     4      1       0       5     23    14
+
+TARGET CODE for the search program (k = 2)
+B1:
+    LD  R0, #0
+    LD  R1, #-1
+    ST  found, R1
+    ST  i, R0
+B3:
+    LD  R0, i
+    SUB R0, n
+    JGT R0, B11
+    JEQ R0, B11
+B4:
+    LD  R0, #4
+    MUL R0, i
+    LD  R0, a(R0)
+    SUB R0, key
+    JEQ R0, B9
+B7:
+    LD  R0, i
+    ADD R0, #1
+    ST  i, R0
+    JMP B3
+B9:
+    LD  R0, i
+    ST  found, R0
+    JMP B12
+B11:
+    LD  R0, miss
+    ADD R0, #1
+    ST  miss, R0
+B12:
+    LD  R0, found
+    ADD R0, #1
+    ST  pos, R0
+
+RANDOM TEST: 6000 random programs, 66000 compiled executions, all agree with the three-address code

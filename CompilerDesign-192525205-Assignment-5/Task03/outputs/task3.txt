@@ -1,0 +1,66 @@
+
+ORIGINAL ORDER
+  (1) t1 = a + b
+      code: LD R0, a; ADD R0, b
+      registers: R0={t1} R1={}
+      addresses: t1@R0
+  (2) t2 = c * d
+      code: LD R1, c; MUL R1, d
+      registers: R0={t1} R1={t2}
+      addresses: t1@R0  t2@R1
+  (3) t3 = e - f
+      code: ST t1, R0; LD R0, e; SUB R0, f
+      registers: R0={t3} R1={t2}
+      addresses: t2@R1  t3@R0
+  (4) t4 = t2 + t3
+      code: ADD R1, R0
+      registers: R0={t3} R1={t4}
+      addresses: t2@  t3@R0  t4@R1
+  (5) r = t4 * t1
+      code: MUL R1, t1
+      registers: R0={t3} R1={r}
+      addresses: r@R1  t2@  t3@R0  t4@
+  end of block: ST r, R1
+  cost 19, spills 1; result r = 340 (three-address: 340)
+
+REORDERED t2,t3,t4,t1,r
+  (1) t2 = c * d
+      code: LD R0, c; MUL R0, d
+      registers: R0={t2} R1={}
+      addresses: t2@R0
+  (2) t3 = e - f
+      code: LD R1, e; SUB R1, f
+      registers: R0={t2} R1={t3}
+      addresses: t2@R0  t3@R1
+  (3) t4 = t2 + t3
+      code: ADD R0, R1
+      registers: R0={t4} R1={t3}
+      addresses: t2@  t3@R1  t4@R0
+  (4) t1 = a + b
+      code: LD R1, a; ADD R1, b
+      registers: R0={t4} R1={t1}
+      addresses: t1@R1  t2@  t3@  t4@R0
+  (5) r = t4 * t1
+      code: MUL R0, R1
+      registers: R0={r} R1={t1}
+      addresses: r@R0  t1@R1  t2@  t3@  t4@
+  end of block: ST r, R0
+  cost 16, spills 0; result r = 340 (three-address: 340)
+
+NAIVE code cost 30
+B1:
+    LD  R0, a
+    ADD R0, b
+    ST  t1, R0
+    LD  R0, c
+    MUL R0, d
+    ST  t2, R0
+    LD  R0, e
+    SUB R0, f
+    ST  t3, R0
+    LD  R0, t2
+    ADD R0, t3
+    ST  t4, R0
+    LD  R0, t4
+    MUL R0, t1
+    ST  r, R0

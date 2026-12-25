@@ -1,0 +1,16 @@
+COSTS of y = x + 1
+  load-add-store                LD R0, x ; ADD R0, #1 ; ST y, R0   = 2 + 1 + 2 = 5
+  x already in R0, store        ADD R0, #1 ; ST y, R0   = 1 + 2 = 3
+  x in R0, result stays in R0   ADD R0, #1   = 1 = 1
+  load constant first           LD R0, #1 ; ADD R0, x ; ST y, R0   = 1 + 2 + 2 = 5
+
+FRAME of gcd (16-bit words): return address@+0, control link@+2, return value@+4, param a@+6, param b@+8, saved R0@+10, saved R1@+12, saved R2@+14, temp t1@+16  size = 18 bytes
+
+STACK when gcd(4,0) is about to return
+  frame at 292..309: gcd(4,0)  return address in gcd, control link 274, return value 4, t1 = unused
+  frame at 274..291: gcd(8,4)  return address in gcd, control link 256, return value not yet, t1 = 0
+  frame at 256..273: gcd(12,8)  return address in main, control link 0, return value not yet, t1 = 4
+result: 4
+
+DEEPEST RECURSION: (1024 - 256) // 18 = 42 frames
+Worst case for 16-bit arguments: gcd(28657,17711) needs 22 frames = 396 bytes
