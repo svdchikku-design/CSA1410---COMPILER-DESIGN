@@ -1,0 +1,54 @@
+
+spo2 = read(SPO2);
+  argument queue: read: queue <- 2   [2]
+   0: param 2
+   1: t1 = call read, 1
+   2: spo2 = t1
+
+page(oncall(p.bed), level);
+  argument queue: oncall: queue <- t1   [t1] | page: queue <- t2   [t2] | page: queue <- level   [t2, level]
+   0: t1 = p[16]
+   1: param t1
+   2: t2 = call oncall, 1
+   3: param t2
+   4: param level
+   5: call page, 2
+
+notify(STATION, 1);
+  argument queue: notify: queue <- 1   [1] | notify: queue <- 1   [1, 1]
+   0: param 1
+   1: param 1
+   2: call notify, 2
+
+avgHr = average(hr, valid);
+  argument queue: average: queue <- t1   [t1] | average: queue <- valid   [t1, valid]
+   0: t1 = & hr
+   1: param t1
+   2: param valid
+   3: t2 = call average, 2
+   4: avgHr = t2
+
+TC-E4: line 36: wrong number of arguments to 'page' (1 instead of 2)
+
+========== EVALUATION ORDER: log2(read(SPO2), read(SPO2)) with FIFO 93, 88
+  predicted: left-to-right logs (93, 88); right-to-left logs (88, 93)
+
+ltr
+   0: param 2
+   1: t1 = call read, 1
+   2: param 2
+   3: t2 = call read, 1
+   4: param t1
+   5: param t2
+   6: call log2, 2
+  logged (93.0, 88.0)
+
+rtl
+   0: param 2
+   1: t2 = call read, 1
+   2: param 2
+   3: t1 = call read, 1
+   4: param t1
+   5: param t2
+   6: call log2, 2
+  logged (88.0, 93.0)

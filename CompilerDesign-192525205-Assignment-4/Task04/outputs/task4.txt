@@ -1,0 +1,402 @@
+
+========== LINE 28: if (sbp != 0 and hr[(head + 7) % 8] / sbp > 0.9) level = 2; // shock index
+B -> E1 != E2                  truelist=[100] falselist=[101]
+B -> E1 > E2                   truelist=[109] falselist=[110]
+B -> B1 and M B2  (M.quad=102) truelist=[109] falselist=[101, 110]
+
+backpatch([100], 102)   [and: B1 true]
+ before:
+ 100: if sbp != 0 goto _
+ 101: goto _
+ 102: t1 = head + 7
+ 103: t2 = t1 % 8
+ 104: t3 = t2 * 4
+ 105: t4 = hr[t3]
+ 106: t5 = inttofloat t4
+ 107: t6 = inttofloat sbp
+ 108: t7 = t5 / t6
+ 109: if t7 > 0.9 goto _
+ 110: goto _
+ after:
+ 100: if sbp != 0 goto 102
+ 101: goto _
+ 102: t1 = head + 7
+ 103: t2 = t1 % 8
+ 104: t3 = t2 * 4
+ 105: t4 = hr[t3]
+ 106: t5 = inttofloat t4
+ 107: t6 = inttofloat sbp
+ 108: t7 = t5 / t6
+ 109: if t7 > 0.9 goto _
+ 110: goto _
+
+backpatch([109], 111)   [if true]
+ before:
+ 100: if sbp != 0 goto 102
+ 101: goto _
+ 102: t1 = head + 7
+ 103: t2 = t1 % 8
+ 104: t3 = t2 * 4
+ 105: t4 = hr[t3]
+ 106: t5 = inttofloat t4
+ 107: t6 = inttofloat sbp
+ 108: t7 = t5 / t6
+ 109: if t7 > 0.9 goto _
+ 110: goto _
+ 111: level = 2
+ after:
+ 100: if sbp != 0 goto 102
+ 101: goto _
+ 102: t1 = head + 7
+ 103: t2 = t1 % 8
+ 104: t3 = t2 * 4
+ 105: t4 = hr[t3]
+ 106: t5 = inttofloat t4
+ 107: t6 = inttofloat sbp
+ 108: t7 = t5 / t6
+ 109: if t7 > 0.9 goto 111
+ 110: goto _
+ 111: level = 2
+
+backpatch([101, 110], 112)   [end of rule]
+ before:
+ 100: if sbp != 0 goto 102
+ 101: goto _
+ 102: t1 = head + 7
+ 103: t2 = t1 % 8
+ 104: t3 = t2 * 4
+ 105: t4 = hr[t3]
+ 106: t5 = inttofloat t4
+ 107: t6 = inttofloat sbp
+ 108: t7 = t5 / t6
+ 109: if t7 > 0.9 goto 111
+ 110: goto _
+ 111: level = 2
+ after:
+ 100: if sbp != 0 goto 102
+ 101: goto 112
+ 102: t1 = head + 7
+ 103: t2 = t1 % 8
+ 104: t3 = t2 * 4
+ 105: t4 = hr[t3]
+ 106: t5 = inttofloat t4
+ 107: t6 = inttofloat sbp
+ 108: t7 = t5 / t6
+ 109: if t7 > 0.9 goto 111
+ 110: goto 112
+ 111: level = 2
+
+final listing
+ 100: if sbp != 0 goto 102
+ 101: goto 112
+ 102: t1 = head + 7
+ 103: t2 = t1 % 8
+ 104: t3 = t2 * 4
+ 105: t4 = hr[t3]
+ 106: t5 = inttofloat t4
+ 107: t6 = inttofloat sbp
+ 108: t7 = t5 / t6
+ 109: if t7 > 0.9 goto 111
+ 110: goto 112
+ 111: level = 2
+
+========== LINE 30: if (spo2 < 90.0 or read(SPO2) < 92.0 and temp > 38.5) level = level + 1;
+B -> E1 < E2                   truelist=[100] falselist=[101]
+B -> E1 < E2                   truelist=[104] falselist=[105]
+B -> E1 > E2                   truelist=[106] falselist=[107]
+B -> B1 and M B2  (M.quad=106) truelist=[106] falselist=[105, 107]
+B -> B1 or M B2   (M.quad=102) truelist=[100, 106] falselist=[105, 107]
+
+backpatch([104], 106)   [and: B1 true]
+ before:
+ 100: if spo2 < 90.0 goto _
+ 101: goto _
+ 102: param 2
+ 103: t1 = call read, 1
+ 104: if t1 < 92.0 goto _
+ 105: goto _
+ 106: if temp > 38.5 goto _
+ 107: goto _
+ after:
+ 100: if spo2 < 90.0 goto _
+ 101: goto _
+ 102: param 2
+ 103: t1 = call read, 1
+ 104: if t1 < 92.0 goto 106
+ 105: goto _
+ 106: if temp > 38.5 goto _
+ 107: goto _
+
+backpatch([101], 102)   [or: B1 false]
+ before:
+ 100: if spo2 < 90.0 goto _
+ 101: goto _
+ 102: param 2
+ 103: t1 = call read, 1
+ 104: if t1 < 92.0 goto 106
+ 105: goto _
+ 106: if temp > 38.5 goto _
+ 107: goto _
+ after:
+ 100: if spo2 < 90.0 goto _
+ 101: goto 102
+ 102: param 2
+ 103: t1 = call read, 1
+ 104: if t1 < 92.0 goto 106
+ 105: goto _
+ 106: if temp > 38.5 goto _
+ 107: goto _
+
+backpatch([100, 106], 108)   [if true]
+ before:
+ 100: if spo2 < 90.0 goto _
+ 101: goto 102
+ 102: param 2
+ 103: t1 = call read, 1
+ 104: if t1 < 92.0 goto 106
+ 105: goto _
+ 106: if temp > 38.5 goto _
+ 107: goto _
+ 108: t2 = level + 1
+ 109: level = t2
+ after:
+ 100: if spo2 < 90.0 goto 108
+ 101: goto 102
+ 102: param 2
+ 103: t1 = call read, 1
+ 104: if t1 < 92.0 goto 106
+ 105: goto _
+ 106: if temp > 38.5 goto 108
+ 107: goto _
+ 108: t2 = level + 1
+ 109: level = t2
+
+backpatch([105, 107], 110)   [end of rule]
+ before:
+ 100: if spo2 < 90.0 goto 108
+ 101: goto 102
+ 102: param 2
+ 103: t1 = call read, 1
+ 104: if t1 < 92.0 goto 106
+ 105: goto _
+ 106: if temp > 38.5 goto 108
+ 107: goto _
+ 108: t2 = level + 1
+ 109: level = t2
+ after:
+ 100: if spo2 < 90.0 goto 108
+ 101: goto 102
+ 102: param 2
+ 103: t1 = call read, 1
+ 104: if t1 < 92.0 goto 106
+ 105: goto 110
+ 106: if temp > 38.5 goto 108
+ 107: goto 110
+ 108: t2 = level + 1
+ 109: level = t2
+
+final listing
+ 100: if spo2 < 90.0 goto 108
+ 101: goto 102
+ 102: param 2
+ 103: t1 = call read, 1
+ 104: if t1 < 92.0 goto 106
+ 105: goto 110
+ 106: if temp > 38.5 goto 108
+ 107: goto 110
+ 108: t2 = level + 1
+ 109: level = t2
+first read below 90: executed [100, 108, 109] ; skipped [101, 102, 103, 104, 105, 106, 107]
+
+========== LINE 31: if ((map < 65.0 or avgHr > 130.0) and not (p.age < 18)) level = 3;
+B -> E1 < E2                   truelist=[100] falselist=[101]
+B -> E1 > E2                   truelist=[102] falselist=[103]
+B -> B1 or M B2   (M.quad=102) truelist=[100, 102] falselist=[103]
+B -> E1 < E2                   truelist=[105] falselist=[106]
+B -> not B1                    truelist=[106] falselist=[105]
+B -> B1 and M B2  (M.quad=104) truelist=[106] falselist=[103, 105]
+
+backpatch([101], 102)   [or: B1 false]
+ before:
+ 100: if map < 65.0 goto _
+ 101: goto _
+ 102: if avgHr > 130.0 goto _
+ 103: goto _
+ after:
+ 100: if map < 65.0 goto _
+ 101: goto 102
+ 102: if avgHr > 130.0 goto _
+ 103: goto _
+
+backpatch([100, 102], 104)   [and: B1 true]
+ before:
+ 100: if map < 65.0 goto _
+ 101: goto 102
+ 102: if avgHr > 130.0 goto _
+ 103: goto _
+ 104: t1 = p[4]
+ 105: if t1 < 18 goto _
+ 106: goto _
+ after:
+ 100: if map < 65.0 goto 104
+ 101: goto 102
+ 102: if avgHr > 130.0 goto 104
+ 103: goto _
+ 104: t1 = p[4]
+ 105: if t1 < 18 goto _
+ 106: goto _
+
+backpatch([106], 107)   [if true]
+ before:
+ 100: if map < 65.0 goto 104
+ 101: goto 102
+ 102: if avgHr > 130.0 goto 104
+ 103: goto _
+ 104: t1 = p[4]
+ 105: if t1 < 18 goto _
+ 106: goto _
+ 107: level = 3
+ after:
+ 100: if map < 65.0 goto 104
+ 101: goto 102
+ 102: if avgHr > 130.0 goto 104
+ 103: goto _
+ 104: t1 = p[4]
+ 105: if t1 < 18 goto _
+ 106: goto 107
+ 107: level = 3
+
+backpatch([103, 105], 108)   [end of rule]
+ before:
+ 100: if map < 65.0 goto 104
+ 101: goto 102
+ 102: if avgHr > 130.0 goto 104
+ 103: goto _
+ 104: t1 = p[4]
+ 105: if t1 < 18 goto _
+ 106: goto 107
+ 107: level = 3
+ after:
+ 100: if map < 65.0 goto 104
+ 101: goto 102
+ 102: if avgHr > 130.0 goto 104
+ 103: goto 108
+ 104: t1 = p[4]
+ 105: if t1 < 18 goto 108
+ 106: goto 107
+ 107: level = 3
+
+final listing
+ 100: if map < 65.0 goto 104
+ 101: goto 102
+ 102: if avgHr > 130.0 goto 104
+ 103: goto 108
+ 104: t1 = p[4]
+ 105: if t1 < 18 goto 108
+ 106: goto 107
+ 107: level = 3
+
+========== NUMERIC versus JUMPING, line 28 on TC-03 (sbp = 0)
+
+sbp != 0 and X; jumping code
+   0: if sbp != 0 goto 2
+   1: goto 12
+   2: t1 = head + 7
+   3: t2 = t1 % 8
+   4: t3 = t2 * 4
+   5: t4 = hr[t3]
+   6: t5 = inttofloat t4
+   7: t6 = inttofloat sbp
+   8: t7 = t5 / t6
+   9: if t7 > 0.9 goto 11
+  10: goto 12
+  11: level = 2
+  -> ok, instructions executed 2
+
+sbp != 0 and X; numeric code
+   0: t1 = sbp != 0
+   1: t2 = head + 7
+   2: t3 = t2 % 8
+   3: t4 = t3 * 4
+   4: t5 = hr[t4]
+   5: t6 = inttofloat t5
+   6: t7 = inttofloat sbp
+   7: t8 = t6 / t7
+   8: t9 = t8 > 0.9
+   9: t10 = t1 and t9
+  10: if t10 != 0 goto 12
+  11: goto 13
+  12: level = 2
+  -> HALT: division by zero, instructions executed 8
+
+X and sbp != 0 (reordered); jumping code
+   0: t1 = head + 7
+   1: t2 = t1 % 8
+   2: t3 = t2 * 4
+   3: t4 = hr[t3]
+   4: t5 = inttofloat t4
+   5: t6 = inttofloat sbp
+   6: t7 = t5 / t6
+   7: if t7 > 0.9 goto 9
+   8: goto 12
+   9: if sbp != 0 goto 11
+  10: goto 12
+  11: level = 2
+  -> HALT: division by zero, instructions executed 7
+
+X and sbp != 0 (reordered); numeric code
+   0: t1 = head + 7
+   1: t2 = t1 % 8
+   2: t3 = t2 * 4
+   3: t4 = hr[t3]
+   4: t5 = inttofloat t4
+   5: t6 = inttofloat sbp
+   6: t7 = t5 / t6
+   7: t8 = t7 > 0.9
+   8: t9 = sbp != 0
+   9: t10 = t8 and t9
+  10: if t10 != 0 goto 12
+  11: goto 13
+  12: level = 2
+  -> HALT: division by zero, instructions executed 7
+
+FULL RULE, NUMERIC TRANSLATION
+TC     expected level/samples/actions          actual level/samples/actions            shock  instr result
+TC-01  0/2/none                                0/2/none                                0.650  218   PASS
+TC-02  2/2/notify(1,2);page(107,2)             2/2/notify(1,2);page(107,2)             0.950  229   PASS
+TC-03  3/2/page(107,3)                         HALT: division by zero                  -      189   FAIL
+TC-04  1/1/notify(1,1)                         1/2/notify(1,1)                         0.818  109   FAIL
+TC-05  3/2/page(107,3)                         3/2/page(107,3)                         0.873  227   PASS
+TC-06  3/2/page(107,3)                         3/2/page(107,3)                         1.500  228   PASS
+TC-07  0/2/none                                0/2/none                                -0.008 204   PASS
+TC-08  0/2/none                                0/2/none                                0.750  62    PASS
+TC-09  1/2/notify(1,1)                         1/2/notify(1,1)                         0.680  223   PASS
+TC-10  1/1/notify(1,1)                         1/2/notify(1,1)                         0.680  223   FAIL
+TC-11  0/2/none                                0/2/none                                0.900  218   PASS
+TC-12  3/2/page(107,3)                         3/2/page(107,3)                         1.087  227   PASS
+9/12 passed
+
+========== SIDE EFFECTS (predicted: TC-09 consumes 2, level 1, FIFO then empty; TC-10 consumes 1, level 1, next read 80.0)
+  TC-09: consumed 2, level 1, left in FIFO []
+  TC-10: consumed 1, level 1, left in FIFO [80.0]
+  hoisted second read, TC-04: consumed 2 (original 1), left []
+  hoisted second read, TC-10: consumed 2 (original 1), left []
+
+========== DE MORGAN (predicted: truelist/falselist exchanged by 'not', same number of instructions, no outcome change)
+rewritten
+ 100: if map >= 65.0 goto 102
+ 101: goto 104
+ 102: if avgHr <= 130.0 goto 108
+ 103: goto 104
+ 104: t1 = p[4]
+ 105: if t1 < 18 goto 108
+ 106: goto 107
+ 107: level = 3
+B -> E1 >= E2                  truelist=[100] falselist=[101]
+B -> E1 <= E2                  truelist=[102] falselist=[103]
+B -> B1 and M B2  (M.quad=102) truelist=[102] falselist=[101, 103]
+B -> E1 < E2                   truelist=[105] falselist=[106]
+B -> B1 or M B2   (M.quad=104) truelist=[102, 105] falselist=[106]
+B -> not B1                    truelist=[106] falselist=[102, 105]
+instructions: original 8, rewritten 8
+all 12 cases give the same level, actions and consumption: True

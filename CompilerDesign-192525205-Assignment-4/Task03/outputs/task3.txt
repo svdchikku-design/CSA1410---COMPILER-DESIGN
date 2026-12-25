@@ -1,0 +1,167 @@
+
+===== CODE UNDER v1
+
+line 19: level = 0; sum = 0; valid = 0; i = 0;
+  quadruples
+   0: level = 0
+   1: sum = 0
+   2: valid = 0
+   3: i = 0
+  triples: (0) = level 0;  (1) = sum 0;  (2) = valid 0;  (3) = i 0;
+  indirect list: [0]->(0) [1]->(1) [2]->(2) [3]->(3)   temporaries in order: none
+
+line 22: sum = sum + hr[(head + i) % 8];
+  quadruples
+   0: t1 = head + i
+   1: t2 = t1 % 8
+   2: t3 = t2 * 4
+   3: t4 = hr[t3]
+   4: t5 = sum + t4
+   5: sum = t5
+  triples: (0) + head i;  (1) % (0) 8;  (2) * (1) 4;  (3) =[] hr (2);  (4) + sum (3);  (5) = sum (4);
+  indirect list: [0]->(0) [1]->(1) [2]->(2) [3]->(3) [4]->(4) [5]->(5)   temporaries in order: t1, t2, t3, t4, t5
+
+line 26 then-part: avgHr = sum / valid;
+  quadruples
+   0: t1 = sum / valid
+   1: t2 = inttofloat t1
+   2: avgHr = t2
+  triples: (0) / sum valid;  (1) inttofloat (0) ;  (2) = avgHr (1);
+  indirect list: [0]->(0) [1]->(1) [2]->(2)   temporaries in order: t1, t2
+
+line 27: map = dbp + (sbp - dbp) / 3;
+  quadruples
+   0: t1 = sbp - dbp
+   1: t2 = t1 / 3
+   2: t3 = dbp + t2
+   3: t4 = inttofloat t3
+   4: map = t4
+  triples: (0) - sbp dbp;  (1) / (0) 3;  (2) + dbp (1);  (3) inttofloat (2) ;  (4) = map (3);
+  indirect list: [0]->(0) [1]->(1) [2]->(2) [3]->(3) [4]->(4)   temporaries in order: t1, t2, t3, t4
+
+line 28 arithmetic: shock = hr[(head + 7) % 8] / sbp;
+  quadruples
+   0: t1 = head + 7
+   1: t2 = t1 % 8
+   2: t3 = t2 * 4
+   3: t4 = hr[t3]
+   4: t5 = t4 / sbp
+   5: t6 = inttofloat t5
+   6: shock = t6
+  triples: (0) + head 7;  (1) % (0) 8;  (2) * (1) 4;  (3) =[] hr (2);  (4) / (3) sbp;  (5) inttofloat (4) ;  (6) = shock (5);
+  indirect list: [0]->(0) [1]->(1) [2]->(2) [3]->(3) [4]->(4) [5]->(5) [6]->(6)   temporaries in order: t1, t2, t3, t4, t5, t6
+
+===== CODE UNDER v2
+
+line 19: level = 0; sum = 0; valid = 0; i = 0;
+  quadruples
+   0: level = 0
+   1: sum = 0
+   2: valid = 0
+   3: i = 0
+  triples: (0) = level 0;  (1) = sum 0;  (2) = valid 0;  (3) = i 0;
+  indirect list: [0]->(0) [1]->(1) [2]->(2) [3]->(3)   temporaries in order: none
+
+line 22: sum = sum + hr[(head + i) % 8];
+  quadruples
+   0: t1 = head + i
+   1: t2 = t1 % 8
+   2: t3 = t2 * 4
+   3: t4 = hr[t3]
+   4: t5 = sum + t4
+   5: sum = t5
+  triples: (0) + head i;  (1) % (0) 8;  (2) * (1) 4;  (3) =[] hr (2);  (4) + sum (3);  (5) = sum (4);
+  indirect list: [0]->(0) [1]->(1) [2]->(2) [3]->(3) [4]->(4) [5]->(5)   temporaries in order: t1, t2, t3, t4, t5
+
+line 26 then-part: avgHr = sum / valid;
+  quadruples
+   0: t1 = inttofloat sum
+   1: t2 = inttofloat valid
+   2: t3 = t1 / t2
+   3: avgHr = t3
+  triples: (0) inttofloat sum ;  (1) inttofloat valid ;  (2) / (0) (1);  (3) = avgHr (2);
+  indirect list: [0]->(0) [1]->(1) [2]->(2) [3]->(3)   temporaries in order: t1, t2, t3
+
+line 27: map = dbp + (sbp - dbp) / 3;
+  quadruples
+   0: t1 = sbp - dbp
+   1: t2 = inttofloat t1
+   2: t3 = inttofloat 3
+   3: t4 = t2 / t3
+   4: t5 = inttofloat dbp
+   5: t6 = t5 + t4
+   6: map = t6
+  triples: (0) - sbp dbp;  (1) inttofloat (0) ;  (2) inttofloat 3 ;  (3) / (1) (2);  (4) inttofloat dbp ;  (5) + (4) (3);  (6) = map (5);
+  indirect list: [0]->(0) [1]->(1) [2]->(2) [3]->(3) [4]->(4) [5]->(5) [6]->(6)   temporaries in order: t1, t2, t3, t4, t5, t6
+
+line 28 arithmetic: shock = hr[(head + 7) % 8] / sbp;
+  quadruples
+   0: t1 = head + 7
+   1: t2 = t1 % 8
+   2: t3 = t2 * 4
+   3: t4 = hr[t3]
+   4: t5 = inttofloat t4
+   5: t6 = inttofloat sbp
+   6: t7 = t5 / t6
+   7: shock = t7
+  triples: (0) + head 7;  (1) % (0) 8;  (2) * (1) 4;  (3) =[] hr (2);  (4) inttofloat (3) ;  (5) inttofloat sbp ;  (6) / (4) (5);  (7) = shock (6);
+  indirect list: [0]->(0) [1]->(1) [2]->(2) [3]->(3) [4]->(4) [5]->(5) [6]->(6) [7]->(7)   temporaries in order: t1, t2, t3, t4, t5, t6, t7
+
+===== v1 versus v2 ON THE FULL RULE
+  TC-02 v1: avgHr=95.0 map=80.000 level=0 actions=none
+  TC-02 v2: avgHr=95.0 map=80.000 level=2 actions=['notify(1,2)', 'page(107,2)']
+  TC-05 v1: avgHr=130.0 map=110.000 level=0 actions=none
+  TC-05 v2: avgHr=130.75 map=110.000 level=3 actions=['page(107,3)']
+
+line 28 under v1 (TC-02: hr=95, sbp=100)
+   0: if sbp != 0 goto 2
+   1: goto 11
+   2: t1 = head + 7
+   3: t2 = t1 % 8
+   4: t3 = t2 * 4
+   5: t4 = hr[t3]
+   6: t5 = t4 / sbp
+   7: t6 = inttofloat t5
+   8: if t6 > 0.9 goto 10
+   9: goto 11
+  10: level = 2
+  temporaries: {'t1': 7, 't2': 7, 't3': 28, 't4': 95, 't5': 0, 't6': 0.0}
+
+line 28 under v2 (TC-02: hr=95, sbp=100)
+   0: if sbp != 0 goto 2
+   1: goto 12
+   2: t1 = head + 7
+   3: t2 = t1 % 8
+   4: t3 = t2 * 4
+   5: t4 = hr[t3]
+   6: t5 = inttofloat t4
+   7: t6 = inttofloat sbp
+   8: t7 = t5 / t6
+   9: if t7 > 0.9 goto 11
+  10: goto 12
+  11: level = 2
+  temporaries: {'t1': 7, 't2': 7, 't3': 28, 't4': 95, 't5': 95.0, 't6': 100.0, 't7': 0.95}
+
+MAP PROOF CHECK: exhaustive over dbp,sbp in 0..250
+  65 inputs give a different (map < 65) decision; all have sbp < dbp: True; examples (sbp,dbp): [(0, 97), (1, 96), (2, 96)]  (0,97): True
+
+===== ADDRESS TRACES
+
+hr[(head+i)%8] head=3 i=6
+   0: t1 = head + i
+   1: t2 = t1 % 8
+   2: t3 = t2 * 4
+   3: t4 = hr[t3]
+   4: sum = t4
+  values: {'t1': 9, 't2': 1, 't3': 4, 't4': 0}
+  base(hr) = 20, byte offset = 4, element address = 24
+
+shock = ecg[2][i]*0.5, i=10
+   0: t1 = 2 * 250
+   1: t2 = t1 + i
+   2: t3 = t2 * 8
+   3: t4 = ecg[t3]
+   4: t5 = t4 * 0.5
+   5: shock = t5
+  values: {'t1': 500, 't2': 510, 't3': 4080, 't4': 0, 't5': 0.0}
+  base(ecg) = 120, byte offset = 4080, element address = 4200

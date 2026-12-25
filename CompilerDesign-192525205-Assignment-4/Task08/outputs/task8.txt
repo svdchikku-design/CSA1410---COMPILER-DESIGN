@@ -1,0 +1,228 @@
+========== FINAL LISTING (reference program, v2)
+   0: level = 0
+   1: sum = 0
+   2: valid = 0
+   3: i = 0
+   4: if i < 8 goto 6
+   5: goto 24
+   6: t1 = head + i
+   7: t2 = t1 % 8
+   8: t3 = t2 * 4
+   9: t4 = hr[t3]
+  10: if t4 < 0 goto 12
+  11: goto 13
+  12: goto 24
+  13: t5 = head + i
+  14: t6 = t5 % 8
+  15: t7 = t6 * 4
+  16: t8 = hr[t7]
+  17: t9 = sum + t8
+  18: sum = t9
+  19: t10 = valid + 1
+  20: valid = t10
+  21: t11 = i + 1
+  22: i = t11
+  23: goto 4
+  24: if valid != 0 goto 26
+  25: goto 31
+  26: t12 = inttofloat sum
+  27: t13 = inttofloat valid
+  28: t14 = t12 / t13
+  29: avgHr = t14
+  30: goto 33
+  31: t15 = inttofloat 0
+  32: avgHr = t15
+  33: t16 = sbp - dbp
+  34: t17 = inttofloat t16
+  35: t18 = inttofloat 3
+  36: t19 = t17 / t18
+  37: t20 = inttofloat dbp
+  38: t21 = t20 + t19
+  39: map = t21
+  40: if sbp != 0 goto 42
+  41: goto 52
+  42: t22 = head + 7
+  43: t23 = t22 % 8
+  44: t24 = t23 * 4
+  45: t25 = hr[t24]
+  46: t26 = inttofloat t25
+  47: t27 = inttofloat sbp
+  48: t28 = t26 / t27
+  49: if t28 > 0.9 goto 51
+  50: goto 52
+  51: level = 2
+  52: param 2
+  53: t29 = call read, 1
+  54: spo2 = t29
+  55: if spo2 < 90.0 goto 63
+  56: goto 57
+  57: param 2
+  58: t30 = call read, 1
+  59: if t30 < 92.0 goto 61
+  60: goto 65
+  61: if temp > 38.5 goto 63
+  62: goto 65
+  63: t31 = level + 1
+  64: level = t31
+  65: if map < 65.0 goto 69
+  66: goto 67
+  67: if avgHr > 130.0 goto 69
+  68: goto 73
+  69: t32 = p[4]
+  70: if t32 < 18 goto 73
+  71: goto 72
+  72: level = 3
+  73: t33 = level
+  74: goto 94
+  75: goto 99
+  76: param 1
+  77: param 1
+  78: call notify, 2
+  79: goto 99
+  80: param 1
+  81: param 2
+  82: call notify, 2
+  83: t34 = p[16]
+  84: param t34
+  85: t35 = call oncall, 1
+  86: param t35
+  87: param level
+  88: call page, 2
+  89: goto 99
+  90: param 1
+  91: param 9
+  92: call notify, 2
+  93: goto 99
+  94: if t33 == 0 goto 75
+  95: if t33 == 1 goto 76
+  96: if t33 == 2 goto 80
+  97: if t33 == 3 goto 83
+  98: goto 90
+checker: no problems | quadruples: 99 | data bytes: 6120
+
+========== COMPILE-TIME CASES
+  TC-E1: PASS  line 22: undeclared identifier 'sums'
+  TC-E2: PASS  line 36: duplicate case label 2
+  TC-E3: PASS  line 25: break outside loop / switch
+  TC-E4: PASS  line 36: wrong number of arguments to 'page' (1 instead of 2)
+  TC-E5: PASS  line 31: record has no field 'height'
+  TC-E6: PASS  line 19: type error: float assigned to int
+
+========== RUNTIME CASES
+TC     expected level/samples/actions          actual level/samples/actions            shock  instr result
+TC-01  0/2/none                                0/2/none                                0.650  190   PASS
+TC-02  2/2/notify(1,2);page(107,2)             2/2/notify(1,2);page(107,2)             0.950  201   PASS
+TC-03  3/2/page(107,3)                         3/2/page(107,3)                         -      192   PASS
+TC-04  1/1/notify(1,1)                         1/1/notify(1,1)                         0.818  88    PASS
+TC-05  3/2/page(107,3)                         3/2/page(107,3)                         0.873  202   PASS
+TC-06  3/2/page(107,3)                         3/2/page(107,3)                         1.500  200   PASS
+TC-07  0/2/none                                0/2/none                                -0.008 177   PASS
+TC-08  0/2/none                                0/2/none                                0.750  49    PASS
+TC-09  1/2/notify(1,1)                         1/2/notify(1,1)                         0.680  196   PASS
+TC-10  1/1/notify(1,1)                         1/1/notify(1,1)                         0.680  191   PASS
+TC-11  0/2/none                                0/2/none                                0.900  190   PASS
+TC-12  3/2/page(107,3)                         3/2/page(107,3)                         1.087  200   PASS
+12/12 passed
+
+========== STRESS
+  30 chained or            quads=61    executed=60    status=ok  checker=ok  
+  10 nested ifs            quads=21    executed=11    status=ok  checker=ok  
+  200 cases, sequential    quads=606   executed=204   status=ok  checker=ok  OVER BUDGET
+  200 cases, binary        quads=860   executed=19    status=ok  checker=ok  
+  200 cases, jump table    quads=410   executed=8     status=ok  checker=ok  
+  100 operators            quads=101   executed=101   status=ok  checker=ok  
+
+========== OPTIMISATIONS
+  stage                           quads  01   02   03   04   05   06   07   08   09   10   11   12   pass
+  none                            99     190  201  192  88   202  200  177  49   196  191  190  200  12/12
+  O1 jump threading + dead code   93     179  191  182  84   191  191  166  45   186  182  179  190  12/12
+  O2 branch inversion             91     178  190  181  84   191  191  167  45   185  180  178  190  12/12
+  O1 then O2                      86     175  188  179  82   188  190  163  41   183  179  175  188  12/12
+
+optimised listing
+   0: level = 0
+   1: sum = 0
+   2: valid = 0
+   3: i = 0
+   4: if i >= 8 goto 21
+   5: t1 = head + i
+   6: t2 = t1 % 8
+   7: t3 = t2 * 4
+   8: t4 = hr[t3]
+   9: if t4 < 0 goto 21
+  10: t5 = head + i
+  11: t6 = t5 % 8
+  12: t7 = t6 * 4
+  13: t8 = hr[t7]
+  14: t9 = sum + t8
+  15: sum = t9
+  16: t10 = valid + 1
+  17: valid = t10
+  18: t11 = i + 1
+  19: i = t11
+  20: goto 4
+  21: if valid == 0 goto 27
+  22: t12 = inttofloat sum
+  23: t13 = inttofloat valid
+  24: t14 = t12 / t13
+  25: avgHr = t14
+  26: goto 29
+  27: t15 = inttofloat 0
+  28: avgHr = t15
+  29: t16 = sbp - dbp
+  30: t17 = inttofloat t16
+  31: t18 = inttofloat 3
+  32: t19 = t17 / t18
+  33: t20 = inttofloat dbp
+  34: t21 = t20 + t19
+  35: map = t21
+  36: if sbp == 0 goto 46
+  37: t22 = head + 7
+  38: t23 = t22 % 8
+  39: t24 = t23 * 4
+  40: t25 = hr[t24]
+  41: t26 = inttofloat t25
+  42: t27 = inttofloat sbp
+  43: t28 = t26 / t27
+  44: if t28 <= 0.9 goto 46
+  45: level = 2
+  46: param 2
+  47: t29 = call read, 1
+  48: spo2 = t29
+  49: if spo2 < 90.0 goto 54
+  50: param 2
+  51: t30 = call read, 1
+  52: if t30 >= 92.0 goto 56
+  53: if temp <= 38.5 goto 56
+  54: t31 = level + 1
+  55: level = t31
+  56: if map < 65.0 goto 58
+  57: if avgHr <= 130.0 goto 61
+  58: t32 = p[4]
+  59: if t32 < 18 goto 61
+  60: level = 3
+  61: t33 = level
+  62: goto 81
+  63: param 1
+  64: param 1
+  65: call notify, 2
+  66: goto 86
+  67: param 1
+  68: param 2
+  69: call notify, 2
+  70: t34 = p[16]
+  71: param t34
+  72: t35 = call oncall, 1
+  73: param t35
+  74: param level
+  75: call page, 2
+  76: goto 86
+  77: param 1
+  78: param 9
+  79: call notify, 2
+  80: goto 86
+  81: if t33 == 0 goto 86
+  82: if t33 == 1 goto 63
+  83: if t33 == 2 goto 67
+  84: if t33 == 3 goto 70
+  85: goto 77

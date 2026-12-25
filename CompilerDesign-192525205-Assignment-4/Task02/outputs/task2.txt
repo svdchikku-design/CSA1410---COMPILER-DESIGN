@@ -1,0 +1,116 @@
+ATTRIBUTE / OFFSET TRACE (execution order)
+  T -> int: t = integer, w = 4
+  enter(id, integer, 0) in record Patient; offset 0 -> 4
+  T -> int: t = integer, w = 4
+  enter(age, integer, 4) in record Patient; offset 4 -> 8
+  T -> float: t = float, w = 8
+  enter(weight, float, 8) in record Patient; offset 8 -> 16
+  T -> int: t = integer, w = 4
+  enter(bed, integer, 16) in record Patient; offset 16 -> 20
+  record Patient: width 20
+  T -> Patient: t = Patient, w = 20
+  enter(p, Patient, 0) in global; offset 0 -> 20
+  T -> int: t = integer, w = 4
+  enter(hr, array(8, integer), 20) in global; offset 20 -> 52
+  T -> int: t = integer, w = 4
+  enter(head, integer, 52) in global; offset 52 -> 56
+  T -> int: t = integer, w = 4
+  enter(sbp, integer, 56) in global; offset 56 -> 60
+  enter(dbp, integer, 60) in global; offset 60 -> 64
+  T -> float: t = float, w = 8
+  enter(temp, float, 64) in global; offset 64 -> 72
+  enter(spo2, float, 72) in global; offset 72 -> 80
+  T -> float: t = float, w = 8
+  enter(avgHr, float, 80) in global; offset 80 -> 88
+  enter(shock, float, 88) in global; offset 88 -> 96
+  enter(map, float, 96) in global; offset 96 -> 104
+  T -> int: t = integer, w = 4
+  enter(i, integer, 104) in global; offset 104 -> 108
+  enter(sum, integer, 108) in global; offset 108 -> 112
+  enter(valid, integer, 112) in global; offset 112 -> 116
+  enter(level, integer, 116) in global; offset 116 -> 120
+  T -> float: t = float, w = 8
+  enter(ecg, array(3, array(250, float)), 120) in global; offset 120 -> 6120
+  T -> float: t = float, w = 8
+  T -> int: t = integer, w = 4
+  T -> int: t = integer, w = 4
+  enter procedure average(array(8, integer), integer) -> float
+  T -> int: t = integer, w = 4
+  T -> int: t = integer, w = 4
+  enter procedure oncall(integer) -> integer
+  T -> int: t = integer, w = 4
+  T -> int: t = integer, w = 4
+  enter procedure notify(integer, integer) -> void
+  T -> int: t = integer, w = 4
+  T -> int: t = integer, w = 4
+  enter procedure page(integer, integer) -> void
+  T -> float: t = float, w = 8
+  T -> int: t = integer, w = 4
+  enter procedure read(integer) -> float
+
+SYMBOL TABLES
+  name    type expression                                               width  offset  scope
+  p       Patient                                                       20     0       global
+  hr      array(8, integer)                                             32     20      global
+  head    integer                                                       4      52      global
+  sbp     integer                                                       4      56      global
+  dbp     integer                                                       4      60      global
+  temp    float                                                         8      64      global
+  spo2    float                                                         8      72      global
+  avgHr   float                                                         8      80      global
+  shock   float                                                         8      88      global
+  map     float                                                         8      96      global
+  i       integer                                                       4      104     global
+  sum     integer                                                       4      108     global
+  valid   integer                                                       4      112     global
+  level   integer                                                       4      116     global
+  ecg     array(3, array(250, float))                                   6000   120     global
+  record Patient: record(id: integer, age: integer, weight: float, bed: integer)  width 20
+  id      integer                                                       4      0       record Patient
+  age     integer                                                       4      4       record Patient
+  weight  float                                                         8      8       record Patient
+  bed     integer                                                       4      16      record Patient
+  procedure average -> float
+    a       array(8, integer)                                           4      0       average
+    k       integer                                                     4      4       average
+  procedure oncall -> integer
+    bed     integer                                                     4      0       oncall
+  procedure notify -> void
+    station integer                                                     4      0       notify
+    lvl     integer                                                     4      4       notify
+  procedure page -> void
+    doctor  integer                                                     4      0       page
+    lvl     integer                                                     4      4       page
+  procedure read -> float
+    sensor  integer                                                     4      0       read
+
+TOTAL global data area = 6120 bytes
+
+ALIGNMENT (literal rule: float fields and variables on multiples of 8): total 6120, changed names 0, first none, padding added 0
+
+ALIGNMENT (C-style: record size also rounded up to 8): total 6128, changed names 14, first hr, padding added 8
+    hr        20 -> 24
+    head      52 -> 56
+    sbp       56 -> 60
+    dbp       60 -> 64
+    temp      64 -> 72
+    spo2      72 -> 80
+    avgHr     80 -> 88
+    shock     88 -> 96
+    map       96 -> 104
+    i        104 -> 112
+    sum      108 -> 116
+    valid    112 -> 120
+    level    116 -> 124
+    ecg      120 -> 128
+
+CONTROL CASE  int a; float x; int b; float y;  with alignment: offsets {'a': 0, 'x': 8, 'b': 16, 'y': 24} padding 8
+
+BOUNDARY TESTS
+  TC-E1                       line 22: undeclared identifier 'sums'
+  TC-E5                       line 31: record has no field 'height'
+  zero-length array           line 1: array size must be positive
+  duplicate name              line 2: duplicate declaration of 'a'
+  unknown type                line 1: unknown type name 'long'
+  empty record                line 1: record 'R' has no fields
+  field named like a global   accepted: 0: r[0] = 1; 1: age = 2

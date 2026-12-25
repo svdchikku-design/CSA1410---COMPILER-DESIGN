@@ -1,0 +1,200 @@
+
+========== reference switch, strategy A sequential
+   0: t1 = level
+   1: goto 21
+   2: goto 26
+   3: param 1
+   4: param 1
+   5: call notify, 2
+   6: goto 26
+   7: param 1
+   8: param 2
+   9: call notify, 2
+  10: t2 = p[16]
+  11: param t2
+  12: t3 = call oncall, 1
+  13: param t3
+  14: param level
+  15: call page, 2
+  16: goto 26
+  17: param 1
+  18: param 9
+  19: call notify, 2
+  20: goto 26
+  21: if t1 == 0 goto 2
+  22: if t1 == 1 goto 3
+  23: if t1 == 2 goto 7
+  24: if t1 == 3 goto 10
+  25: goto 17
+  checker: no problems
+    level=0   actions=none  executed=4
+    level=1   actions=['notify(1,1)']  executed=8
+    level=2   actions=['notify(1,2)', 'page(107,2)']  executed=15
+    level=3   actions=['page(107,3)']  executed=13
+    level=7   actions=['notify(1,9)']  executed=11
+    level=-1  actions=['notify(1,9)']  executed=11
+
+========== reference switch, strategy B binary search
+   0: t1 = level
+   1: goto 21
+   2: goto 30
+   3: param 1
+   4: param 1
+   5: call notify, 2
+   6: goto 30
+   7: param 1
+   8: param 2
+   9: call notify, 2
+  10: t2 = p[16]
+  11: param t2
+  12: t3 = call oncall, 1
+  13: param t3
+  14: param level
+  15: call page, 2
+  16: goto 30
+  17: param 1
+  18: param 9
+  19: call notify, 2
+  20: goto 30
+  21: if t1 == 1 goto 3
+  22: if t1 < 1 goto 28
+  23: if t1 == 2 goto 7
+  24: if t1 < 2 goto 27
+  25: if t1 == 3 goto 10
+  26: goto 17
+  27: goto 17
+  28: if t1 == 0 goto 2
+  29: goto 17
+  checker: no problems
+    level=0   actions=none  executed=6
+    level=1   actions=['notify(1,1)']  executed=7
+    level=2   actions=['notify(1,2)', 'page(107,2)']  executed=15
+    level=3   actions=['page(107,3)']  executed=14
+    level=7   actions=['notify(1,9)']  executed=12
+    level=-1  actions=['notify(1,9)']  executed=10
+
+========== reference switch, strategy C jump table
+   0: t1 = level
+   1: goto 21
+   2: goto 26
+   3: param 1
+   4: param 1
+   5: call notify, 2
+   6: goto 26
+   7: param 1
+   8: param 2
+   9: call notify, 2
+  10: t2 = p[16]
+  11: param t2
+  12: t3 = call oncall, 1
+  13: param t3
+  14: param level
+  15: call page, 2
+  16: goto 26
+  17: param 1
+  18: param 9
+  19: call notify, 2
+  20: goto 26
+  21: t4 = t1 - 0
+  22: if t4 < 0 goto 25
+  23: if t4 > 3 goto 25
+  24: goto jt1[t4]   jt1 = [2, 3, 7, 10]
+  25: goto 17
+  checker: no problems
+    level=0   actions=none  executed=7
+    level=1   actions=['notify(1,1)']  executed=10
+    level=2   actions=['notify(1,2)', 'page(107,2)']  executed=16
+    level=3   actions=['page(107,3)']  executed=13
+    level=7   actions=['notify(1,9)']  executed=10
+    level=-1  actions=['notify(1,9)']  executed=9
+
+========== COMPARISON (columns first..none = comparisons executed)
+  dispatcher                        strategy          instr  first  middle  last  none  table bytes
+  dense {0,1,2,3}                   A sequential      27     1      3       4     4     0
+  dense {0,1,2,3}                   B binary search   31     3      3       5     5     0
+  dense {0,1,2,3}                   C jump table      27     2      2       2     2     16
+  sparse {101,102,250,4040,9001}    A sequential      32     1      3       5     5     0
+  sparse {101,102,250,4040,9001}    B binary search   38     3      1       5     4     0
+  sparse {101,102,250,4040,9001}    C jump table      31     2      2       2     1     35604
+  three {0,1,2}                     A sequential      22     1      2       3     3     0
+  three {0,1,2}                     B binary search   24     3      1       3     3     0
+  three {0,1,2}                     C jump table      23     2      2       2     2     12
+
+========== PREDICT then verify: add level 100 to the dense dispatcher
+  predicted: jump table grows from 4 to 101 entries (404 bytes); sequential worst case 5 comparisons; binary search stays small (about 5)
+  dispatcher                        strategy          instr  first  middle  last  none  table bytes
+  dense + 100                       A sequential      32     1      3       5     5     0
+  dense + 100                       B binary search   38     3      1       5     5     0
+  dense + 100                       C jump table      31     2      2       2     2     404
+
+========== BOUNDARY TESTS
+
+empty switch: strict mode -> line 1: switch has no default: an unexpected value would be silent
+  A sequential      6 quads, actions for level=-1: NONE (silent), checker: ok
+  B binary search   6 quads, actions for level=-1: NONE (silent), checker: ok
+  C jump table      6 quads, actions for level=-1: NONE (silent), checker: ok
+   0: t1 = uminus 1
+   1: level = t1
+   2: t2 = level
+   3: goto 5
+   4: goto 6
+   5: goto 6
+
+default only: accepted (strict mode)
+  A sequential      9 quads, actions for level=-1: ['notify(1,9)'], checker: ok
+  B binary search   9 quads, actions for level=-1: ['notify(1,9)'], checker: ok
+  C jump table      9 quads, actions for level=-1: ['notify(1,9)'], checker: ok
+   0: t1 = uminus 1
+   1: level = t1
+   2: t2 = level
+   3: goto 8
+   4: param 1
+   5: param 9
+   6: call notify, 2
+   7: goto 9
+   8: goto 4
+
+negative selector: accepted (strict mode)
+  A sequential      16 quads, actions for level=-1: ['notify(1,9)'], checker: ok
+  B binary search   18 quads, actions for level=-1: ['notify(1,9)'], checker: ok
+  C jump table      18 quads, actions for level=-1: ['notify(1,9)'], checker: ok
+   0: t1 = uminus 1
+   1: level = t1
+   2: t2 = level
+   3: goto 13
+   4: goto 18
+   5: param 1
+   6: param 1
+   7: call notify, 2
+   8: goto 18
+   9: param 1
+  10: param 9
+  11: call notify, 2
+  12: goto 18
+  13: t3 = t2 - 0
+  14: if t3 < 0 goto 17
+  15: if t3 > 1 goto 17
+  16: goto jt1[t3]   jt1 = [4, 5]
+  17: goto 9
+
+default removed: strict mode -> line 1: switch has no default: an unexpected value would be silent
+  A sequential      13 quads, actions for level=-1: NONE (silent), checker: ok
+  B binary search   15 quads, actions for level=-1: NONE (silent), checker: ok
+  C jump table      15 quads, actions for level=-1: NONE (silent), checker: ok
+   0: t1 = uminus 1
+   1: level = t1
+   2: t2 = level
+   3: goto 10
+   4: goto 15
+   5: param 1
+   6: param 1
+   7: call notify, 2
+   8: goto 15
+   9: goto 15
+  10: t3 = t2 - 0
+  11: if t3 < 0 goto 14
+  12: if t3 > 1 goto 14
+  13: goto jt1[t3]   jt1 = [4, 5]
+  14: goto 15
+
+TC-E2: line 36: duplicate case label 2
